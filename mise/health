@@ -2,14 +2,16 @@
 # Health checks for mise: `doctor` problems, `bootstrap-plan` drift,
 # `dot-capture` (the dotfile watcher) and `dot-sync` (any ✗ line in
 # `mise dot status`, e.g. a failing publish), `dot-modes` (every [dotfiles]
-# entry tracked in place, never a symlink/copy/template deploy), `dot-links`
+# entry tracked in place, never a symlink/copy/template deploy),
+# `dot-unsaved` (an `autosave = false` file changed or gone since its last
+# save, e.g. an Omarchy refresh), `dot-links`
 # (no tracked path is a symlink to nothing) and `coverage`
 # (every ~/.config entry tracked or decided, ../bin/check-coverage).
 # Contract: bin/health.
 # Only problem lines and the Plan: summary are ever printed; never mise env.
 set -u
 
-checks=(doctor bootstrap-plan dot-capture dot-sync dot-modes dot-links coverage)
+checks=(doctor bootstrap-plan dot-capture dot-sync dot-modes dot-unsaved dot-links coverage)
 here=$(cd "$(dirname "$0")/.." && pwd)
 failed=0
 
@@ -112,6 +114,33 @@ dot_modes() {
   fi
 }
 
+# dot-unsaved: `autosave = false` files (manual-save) are never saved by the
+# watcher, so an overwrite (omarchy-refresh-hyprland on 2026-11-22 and
+# 2026-11-29) shows up as unsaved instead of in history. `history diff
+# --exit-code` exits 1 on unsaved edits (../mise/dotfiles.md).
+dot_unsaved() {
+  local out rc=0 p f bad=()
+  out=$(mise dot paths --json 2>/dev/null) || rc=$?
+  if ! out=$(jq -r '.entries[] | select(.autosave == false) | .path' <<<"$out" 2>/dev/null); then
+    report "FAIL dot-unsaved: no JSON from mise dot paths (exit $rc)"
+    return
+  fi
+  while IFS= read -r p; do
+    [[ -n $p ]] || continue
+    f=${p/#\~/$HOME}
+    if [[ ! -e $f ]]; then
+      bad+=("$p (missing)")
+    elif ! mise dot history diff --exit-code --path "$f" >/dev/null 2>&1; then
+      bad+=("$p")
+    fi
+  done <<<"$out"
+  if ((${#bad[@]})); then
+    report "FAIL dot-unsaved: changed since last save (restore: mise dot rollback <path>; keep: mise dot save <path>): $(IFS=,; echo "${bad[*]}" | sed 's/,/, /g')"
+  else
+    report "ok dot-unsaved"
+  fi
+}
+
 # dot-links: history saves a symlink as a link, so a tracked link whose
 # target is gone is saved, synced and restored as nothing. Six were found
 # on 2026-11-11 (aichat, autostart), pointing into the old ~/.dotfiles.
@@ -168,6 +197,7 @@ main() {
   dot_capture
   dot_sync
   dot_modes
+  dot_unsaved
   dot_links
   coverage
   return "$failed"

@@ -64,6 +64,29 @@ mise history is the versioning for `~/.config`. Deploy modes
   the noise within the hour (decided 2026-10-30). Config outside
   `~/.config` gets tracked in place too, with the same path rules.
 
+## decided: manual-save for files tools overwrite (2026-11-29)
+
+Files that Omarchy refreshes and updates reset from templates are
+`autosave = false` (`mise dot paths` shows `manual-save`): the watcher
+never saves them, so an overwrite stays an unsaved change instead of
+becoming the latest checkpoint and syncing to the other machine.
+`omarchy-refresh-hyprland` did that on 2026-11-22 and 2026-11-29
+(`../desktop/window-manager.md`), and the 4.6.0rc1 update reset
+`keys.json`, `mimeapps.list` and `shell.json`.
+
+- Entries: `hypr/{bindings,input,looknfeel}.lua` (file entries inside the
+  `~/.config/hypr` dir entry), `hypr/monitors.lua` (per machine),
+  `herdr-app/keys.json`, `mimeapps.list`, `omarchy/shell.json`.
+- To keep a deliberate edit: `mise dot save <path> -d <text>`.
+- To undo an overwrite: `mise dot rollback <path>` (back to the last saved
+  version; the overwritten content is saved first, `mise dot undo` brings
+  it back).
+- **A plain `mise dot save` (no path) saves them too.** Only the watcher
+  skips them. Agents save with a path, or check `dot-unsaved` first.
+- `dot-unsaved` in `health` fails when one of them changed or is gone since
+  its last save (`mise dot history diff --exit-code --path <f>` exits 1),
+  so the hourly timer notices an overwrite.
+
 ## rules
 
 - **Never write a `[dotfiles]` entry without `mode = "track"`.** An entry

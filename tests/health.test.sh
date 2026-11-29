@@ -111,6 +111,9 @@ case "$1 ${2:-}" in
   "dot status") sub=dot ;;
   "dot paths") sub=paths ;;
   "bootstrap status") sub=bstatus ;;
+  "dot history")
+    # unsaved if its name contains "dirty"
+    case ${@: -1} in *dirty*) exit 1 ;; *) exit 0 ;; esac ;;
   "dot files")
     # tracked unless its name contains "excluded"
     f=${@: -1}; case $f in *excluded*) st=excluded ;; *) st=tracked ;; esac
@@ -151,7 +154,7 @@ test_mise() {
   mise_case "settings\n\n$warn" 0 "x\n$plan_ok" 0 "$dot_ok" 0
   expect "mise: all ok, warnings are not failures" 0 \
     "ok doctor" "ok bootstrap-plan: Plan: 0 create, 0 update, 13 unchanged, 0 remove, 0 unknown" \
-    "ok dot-capture" "ok dot-sync" "ok dot-modes" "ok dot-links" "ok coverage: 0 tracked, 0 decided, 0 undecided, 0 conflicts"
+    "ok dot-capture" "ok dot-sync" "ok dot-modes" "ok dot-unsaved" "ok dot-links" "ok coverage: 0 tracked, 0 decided, 0 undecided, 0 conflicts"
   local cwds
   cwds=$(cat "$mise_dir/doctor.cwd" "$mise_dir/plan.cwd" "$mise_dir/dot.cwd" | sort -u)
   if [[ $cwds == "$mise_dir/home" ]]; then pass "mise: runs from \$HOME"; else
@@ -196,6 +199,15 @@ test_mise() {
     "FAIL dot-links: tracked links to nothing: ~/.config/app/gone" "ok dot-modes"
   rm "$mise_dir/paths.out"
 
+  touch "$h/.config/clean.lua" "$h/.config/dirty.lua"
+  printf '%s\n' '{"entries": [{"path": "~/.config/clean.lua", "autosave": false},' \
+    '{"path": "~/.config/dirty.lua", "autosave": false}, {"path": "~/.config/gone.lua", "autosave": false},' \
+    '{"path": "~/.config/app", "autosave": true}]}' >"$mise_dir/paths.out"
+  mise_run "$mise_dir"
+  expect "mise: changed or missing manual-save files fail dot-unsaved" 1 \
+    "FAIL dot-unsaved: changed since last save (restore: mise dot rollback <path>; keep: mise dot save <path>): ~/.config/dirty.lua, ~/.config/gone.lua (missing)"
+  rm "$mise_dir/paths.out"
+
   echo "not json" >"$mise_dir/bstatus.out"; echo 2 >"$mise_dir/bstatus.rc"
   mise_run "$mise_dir"
   expect "mise: bootstrap status error" 1 \
@@ -205,7 +217,7 @@ test_mise() {
   expect "mise: mise not on PATH" 1 \
     "FAIL doctor: mise not found" "FAIL bootstrap-plan: mise not found" \
     "FAIL dot-capture: mise not found" "FAIL dot-sync: mise not found" \
-    "FAIL dot-modes: mise not found" "FAIL dot-links: mise not found" \
+    "FAIL dot-modes: mise not found" "FAIL dot-unsaved: mise not found" "FAIL dot-links: mise not found" \
     "FAIL coverage: mise not found"
 }
 
