@@ -48,6 +48,12 @@ real moved yet.
 
 ## waiting to move into fnox
 
+- `SKOGAI_GIT_TOKEN` and `SKOGAI_CLAUDE_GIT_TOKEN` (Forgejo, `git.skogai.se`):
+  moved out of `config.toml` [env] on 2026-11-29 into
+  `~/.config/mise/git-tokens.secret.env` (0600, `_.file`; the `*secret*`
+  name keeps it out of history). They were in history and on the origin
+  from 2026-11-28 10:09: rotate both, then the history repair in
+  `dotfiles.md` (open).
 - the cloudflared token (`/etc/cloudflared/token`, root 0600, hand-placed)
 - gptme's `~/.config/gptme/server.env` (the `dev.mise.gptme-server`
   `environment_file`)

@@ -46,4 +46,14 @@
 
 ## open for skogix
 
+- 2026-11-29: dotfiles publishing blocked since 11:01 (`dot-sync`):
+  `SKOGAI_GIT_TOKEN` + `SKOGAI_CLAUDE_GIT_TOKEN` were plaintext in
+  `mise/config.toml` and on the origin since 11-28 10:09. Now in
+  `~/.config/mise/git-tokens.secret.env` (0600, untracked). Left: (1) rotate
+  both in Forgejo and put the new values in that file; (2) pause the
+  watcher on the workstation; (3) re-run `git-filter-repo --replace-text`
+  on a mirror of the laptop store (tested: 0 hits, 2893 checkpoints kept),
+  swap it in, `git push --force-with-lease` to origin; (4) re-adopt on the
+  workstation (`mise bootstrap --adopt skogai2/.dotfiles --replace-history`).
+  Steps per mise's encryption.html "remove plaintext from history".
 - History rewrites for the leaked files (`mise/dotfiles.md`, open).
