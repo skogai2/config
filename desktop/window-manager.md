@@ -144,6 +144,13 @@ held the key — those got relocated rather than dropped:
   against the checkpoint before it.
   It also reset `monitors.lua` (60Hz, scale 1.25); fixed 2026-11-25 and
   made per machine (`mise/dotfiles.md`).
+  Again 2026-11-29 10:45:24 on the laptop, confirmed in the user journal:
+  the Omarchy menu launched `omarchy-refresh-hyprland` through
+  `uwsm_app-daemon` (`journalctl --user | grep refresh-hyprland`). It
+  reset `bindings`, `input` (keyboard back to `us`), `looknfeel` and
+  `monitors`. The `.bak.<epoch>` files are written in the same second, so
+  they hold the exact pre-refresh content: `cp <f>.lua.bak.<epoch> <f>.lua`
+  for each, then `hyprctl reload` (checkpoint 2983).
 - 2026-11-27 22:19: an update on the **rc** channel installed `omarchy
   4.6.0rc1` (from 4.5.0) plus about 560 packages from `rc-mirror.omarchy.org`.
   At 23:00 the channel was switched to stable, but `omarchy-channel-set` only
