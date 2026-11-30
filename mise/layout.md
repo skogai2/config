@@ -80,3 +80,31 @@ they are; only what's declared and its history start over.
    through `mise dot track --dry-run` first (secrets check, file count).
 4. When the laptop is right, it becomes the base the workstation adopts
    (its own pass, with skogix, not from the laptop).
+
+## declared so far (laptop rebuild)
+
+### 1. shell: shared, `config.toml` (2026-11-30, checkpoint 1)
+
+Every machine and container gets a shell, so all of it is shared.
+
+| entry | why |
+|---|---|
+| `~/.zshenv`, `~/.config/zsh/{.zshenv,.zshrc,CLAUDE.md,gen-completions}` | zsh (ZDOTDIR); tracked by file |
+| `~/.bashrc`, `~/.bash_profile`, `~/.bash_logout`, `~/.profile` | bash and login shells |
+| `~/.config/fish/{config.fish,conf.d,functions}` | fish |
+| `~/.inputrc`, `~/.editorconfig`, `~/.XCompose` | readline, editors, compose keys |
+| `~/.config/starship.toml`, `~/.config/atuin` | prompt, shell history config |
+
+Left out on purpose: `zsh/.zsh_history` (history, can hold secrets),
+`zsh/.zshrc.bck` (backup), `zsh/completions/` and
+`fish/completions/*.fish` (generated: `gen-completions`, tools'
+`completion` commands), `fish/fish_variables` (fish rewrites it).
+
+### found on the way
+
+- `[bootstrap.services.mise-history]` (the watcher) was removed from
+  `config.toml` on 2026-11-23 17:57, with 150 other lines (old checkpoint
+  `c9d42948`); the unit file stayed, so the watcher kept running. Not
+  re-added: ask skogix whether that edit was deliberate.
+- `bin/health` fails `coverage` and `dot-*` until the rebuild is done:
+  expected.
