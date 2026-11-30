@@ -46,6 +46,13 @@
 
 ## open for skogix
 
+- 2026-11-30: `STEAM_SKOGAI_API_KEY` set in plaintext in
+  `~/.config/mise/config.toml` (`mise set -g`, 07:15) and published to the
+  dotfiles origin 09:15. Same fix as the git tokens below: move it to
+  `git-tokens.secret.env` (or fnox), rotate the key at Steam, rewrite history.
+- 2026-11-30: herdr-nvim's `bin/` launcher gone (mod rewritten 09:11), so
+  rerun its installer with `lazyvim` on screen (`agents/herdr-app.md` step 2).
+  The lazyvim losses were Herdr's escape hatch; layout restored.
 - 2026-11-29: dotfiles publishing blocked since 11:01 (`dot-sync`):
   `SKOGAI_GIT_TOKEN` + `SKOGAI_CLAUDE_GIT_TOKEN` were plaintext in
   `mise/config.toml` and on the origin since 11-28 10:09. Now in

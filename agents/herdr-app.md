@@ -194,5 +194,19 @@ Herdr's shipped files excluded.
   The workstation was intact. `herdr-app check` passes without the runtime,
   so `herdr-app-layout` now also checks the agenttrail block and that the
   launcher's `exec` target in `mods/herdr-nvim/bin/herdr-nvim` exists.
+- **The lazyvim losses were Herdr's escape hatch** (found 2026-11-30).
+  `ctrl-alt-shift-escape` moves the shown layout and `keys.json` aside as
+  `*.reset-<epoch>` and switches to `main`. `lazyvim.json.reset-1795244441`
+  = 2026-11-21 08:00:41 (checkpoint 2327 above), `.reset-1795448482` =
+  2026-11-23 16:41:22 (the health check failed from 11-24). Restore:
+  `cp layouts/lazyvim.json.reset-<newest> layouts/lazyvim.json`;
+  `herdr-app-layout` prints that command. Restored 2026-11-30 from the
+  11-23 copy (toast, agenttrail and herdr-nvim patch intact).
+- Checkpoint 3020 (2026-11-29 11:23, `mise dot apply` merging origin) lists
+  lazyvim, World-of-Codecraft, agenttrail etc. as `D`. That's them leaving
+  *history* (untracked since 11-21), not deletions on disk.
+- 2026-11-30 09:11: `mods/herdr-nvim/` was rewritten without `bin/` (right
+  after `herdr-customize app install`, cause unconfirmed), so `cmd-e` has
+  no launcher. Fix: the installer with `lazyvim` on screen (step 2).
 - `herdr-app do <cmd>` takes `--arg value`: `herdr-app do layout.switch
   --name lazyvim`, not `layout.switch lazyvim`.

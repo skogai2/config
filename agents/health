@@ -52,7 +52,17 @@ herdr_app_layout() {
   local layout=$dir/layouts/lazyvim.json keys=$dir/keys.json runtime
   local launcher=$dir/mods/herdr-nvim/bin/herdr-nvim
   if [[ ! -f $layout ]]; then
-    report "FAIL herdr-app-layout: $(tilde "$layout") not found (reinstall: agents/herdr-app.md)"
+    # Herdr's escape hatch (ctrl-alt-shift-escape) moves the shown layout to
+    # <name>.reset-<epoch>; that copy is the fastest restore.
+    local reset
+    # Newest by the epoch in the name: the rename keeps the old mtime.
+    reset=$(compgen -G "$layout.reset-*" | awk -F'.reset-' '{print $NF "\t" $0}' |
+      sort -n | tail -n 1 | cut -f2-)
+    if [[ -n $reset ]]; then
+      report "FAIL herdr-app-layout: $(tilde "$layout") not found, escape-hatch copy from $(date -d @"${reset##*.reset-}" '+%F %R'): cp $(tilde "$reset") $(tilde "$layout")"
+    else
+      report "FAIL herdr-app-layout: $(tilde "$layout") not found (reinstall: agents/herdr-app.md)"
+    fi
     return
   fi
   jq -e '[.. | objects | select(.id? == "herdr-nvim-sync")] | length > 0' "$layout" >/dev/null 2>&1 ||
