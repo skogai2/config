@@ -5,8 +5,8 @@ type: plan
 
 # mise layout: one shared base, one file per environment
 
-Status: **plan, 2026-11-30.** Nothing applied yet except the laptop's
-sync mode. Started because "sync everything 1-to-1" broke down: Omarchy
+Status: **in progress on the laptop, 2026-11-30** (see "rebuild on the
+laptop" below). The workstation is untouched. Started because "sync everything 1-to-1" broke down: Omarchy
 refreshes overwrote shared files, plaintext tokens rode along into the
 shared history, and an invalid entry from the workstation (`"~/Games" = {}`)
 paused all sharing (15 conflicts, 2026-11-29..30).
@@ -64,8 +64,17 @@ The laptop can afford to break, so it gets rebuilt from an empty
 `[dotfiles]` instead of reshuffling 149 entries. Files on disk stay where
 they are; only what's declared and its history start over.
 
-1. Decide the history: fresh store or keep the old one (below).
-2. `miserc.local.toml` with `env = ["laptop"]`; empty `config.laptop.toml`.
+1. Done 2026-11-30: fresh store (skogix). Watcher stopped, origin
+   disconnected (`mise dot origin --remove`), old store moved to
+   `~/.local/state/mise/history.old-2026-11-30` (3080 checkpoints, still
+   holds the plaintext tokens: never publish it; delete once the new
+   history is trusted). The 149 old entries are in
+   `layout-old-entries.toml` here (reference, never loaded); `config.toml`
+   has no `[dotfiles]` and `conf.d/dotfiles-tracking.toml` is gone (copy
+   in the old store dir). `[history] exclude` now has
+   `~/.config/mise/*.local.toml` and `*.secret.env` patterns.
+2. Done 2026-11-30: `miserc.local.toml` (`env = ["laptop"]`) and an empty
+   `config.laptop.toml`; `mise config ls` loads it without `-E`.
 3. Declare groups one at a time, each with its reason, in this order:
    shell, git and core tools, agents, desktop, apps. Every entry goes
    through `mise dot track --dry-run` first (secrets check, file count).

@@ -1,0 +1,162 @@
+# The 149 [dotfiles] entries before the 2026-11-30 laptop rebuild (mise/layout.md).
+# Reference only, never loaded. Pick from here, one group at a time.
+
+# --- from ~/.config/mise/config.toml
+[dotfiles]
+"~/.XCompose" = { mode = "track" }
+"~/.claude-mem/MY-RULES.md" = { mode = "track" }
+"~/.claude-mem/RULES-AND-TOOLS.md" = { mode = "track" }
+"~/.claude/CLAUDE.md" = { mode = "track" }
+"~/.claude/hooks" = { mode = "track" }
+"~/.claude/plans" = { mode = "track" }
+"~/.claude/settings.json" = { mode = "track" }
+"~/.claude/themes/omarchy.json" = { mode = "track" }
+"~/.config/aichat/config.yaml" = { mode = "track" }
+"~/.config/crush/crush.json" = { mode = "track" }
+"~/.config/disktree" = { mode = "track" }
+"~/.config/fish/completions/ails.fish" = { mode = "track" }
+"~/.config/fish/completions/argc.fish" = { mode = "track" }
+"~/.config/fish/completions/basic-memory.fish" = { mode = "track" }
+"~/.config/fish/completions/codex.fish" = { mode = "track" }
+"~/.config/fish/completions/copilot.fish" = { mode = "track" }
+"~/.config/fish/completions/etcdctl.fish" = { mode = "track" }
+"~/.config/fish/completions/etcdutl.fish" = { mode = "track" }
+"~/.config/fish/completions/fisher.fish" = { mode = "track" }
+"~/.config/fish/completions/fnox.fish" = { mode = "track" }
+"~/.config/fish/completions/git-town.fish" = { mode = "track" }
+"~/.config/fish/completions/gitconfig.fish" = { mode = "track" }
+"~/.config/fish/completions/hk.fish" = { mode = "track" }
+"~/.config/fish/completions/mani.fish" = { mode = "track" }
+"~/.config/fish/completions/mise.fish" = { mode = "track" }
+"~/.config/fish/completions/mycli.fish" = { mode = "track" }
+"~/.config/fish/completions/reporails-cli.fish" = { mode = "track" }
+"~/.config/fish/completions/skillshare.fish" = { mode = "track" }
+"~/.config/fish/completions/skogai.fish" = { mode = "track" }
+"~/.config/fish/completions/skogcli.fish" = { mode = "track" }
+"~/.config/fish/completions/t3.fish" = { mode = "track" }
+"~/.config/fish/completions/usage.fish" = { mode = "track" }
+"~/.config/fish/completions/worktrunk.fish" = { mode = "track" }
+"~/.config/fish/completions/wrangler.fish" = { mode = "track" }
+"~/.config/fish/completions/wt.fish" = { mode = "track" }
+"~/.config/fish/completions/yq.fish" = { mode = "track" }
+"~/.config/fish/conf.d" = { mode = "track" }
+"~/.config/fish/config.fish" = { mode = "track" }
+"~/.config/fish/functions" = { mode = "track" }
+"~/.config/fnox/config.toml" = { mode = "track" }
+"~/.config/gcloud/active_config" = { mode = "track" }
+"~/.config/herdr-app/SKOGAI.md" = { mode = "track" }
+"~/.config/herdr-app/keys.json" = { mode = "track", autosave = false }
+"~/.config/herdr-app/mods/herdr-customize" = { mode = "track" }
+"~/.config/herdr-app/mods/skogix-prefix" = { mode = "track" }
+"~/.config/herdr-app/settings.json" = { mode = "track" }
+"~/.config/hypr/monitors.lua" = { mode = "track", autosave = false, variants = [{ machine = true }] }
+"~/.config/localsend-cli/config.toml" = { mode = "track" }
+"~/.config/omakade/config.toml" = { mode = "track" }
+"~/.config/sunshine/portal_token" = { encrypt = true }
+"~/.config/tcballard/omarchy-task-manager.conf" = { mode = "track" }
+"~/.config/the-agentic-startup/statusline.sh" = { mode = "track" }
+"~/.config/the-agentic-startup/statusline.toml" = { mode = "track" }
+"~/.gemrc" = { mode = "track" }
+"~/.local/share/bash-completion/completions" = { mode = "track" }
+
+# --- from ~/.config/mise/conf.d/dotfiles-tracking.toml
+[dotfiles]
+"~/.inputrc" = { mode = "track" }
+"~/.editorconfig" = { mode = "track" }
+"~/.bash_completion" = { mode = "track" }
+"~/.bash_logout" = { mode = "track" }
+"~/.bash_profile" = { mode = "track" }
+"~/.bashrc" = { mode = "track" }
+"~/.zshenv" = { mode = "track" }
+"~/.config/zsh" = { mode = "track", exclude = [".zsh_history"] }
+"~/.config/KDE" = { mode = "track" }
+# coverage triage batch 3 (skogai mise/coverage-triage.md, 2026-11-06)
+"~/.config/aichat" = { mode = "track", exclude = ["config.yaml"] }
+"~/.config/alacritty" = { mode = "track" }
+"~/.config/anthropic" = { mode = "track", exclude = ["credentials"] }
+"~/.config/atuin" = { mode = "track" }
+"~/.config/autostart" = { mode = "track" }
+"~/.config/bash-screen/config.toml" = { mode = "track" }
+"~/.config/btop" = { mode = "track" }
+"~/.config/cactus" = { mode = "track", exclude = ["poke-webhooks.json"] }
+"~/.config/cursor" = { mode = "track" }
+"~/.config/ecc2" = { mode = "track" }
+"~/.config/environment.d" = { mode = "track" }
+"~/.config/fcitx5" = { mode = "track" }
+"~/.config/fish" = { mode = "track" }
+"~/.config/fnox" = { mode = "track", include = ["*.toml", "identities/*.pub"] }
+"~/.config/fontconfig" = { mode = "track", exclude = ["*.bak"] }
+"~/.config/foot" = { mode = "track" }
+"~/.config/gh" = { mode = "track", exclude = ["hosts.yml"] }
+"~/.config/ghostty" = { mode = "track" }
+"~/.config/git" = { mode = "track" }
+"~/.config/gita" = { mode = "track" }
+"~/.config/github-copilot/versions.json" = { mode = "track" }
+"~/.config/goose/.goosehints" = { mode = "track" }
+"~/.config/goose/config.yaml" = { mode = "track" }
+"~/.config/gptme" = { mode = "track", exclude = ["*.env", "oauth"] }
+"~/.config/gtk-3.0" = { mode = "track" }
+"~/.config/herdr-app/settings.json" = { mode = "track" }
+"~/.config/herdr-core/templates" = { mode = "track" }
+# herdr, obsidian, opencode: file entries, not the dir. The watcher watches
+# every subdir of a tracked dir, excluded or not (herdr's plugin checkouts
+# alone were ~5000 inotify watches).
+"~/.config/herdr/config.toml" = { mode = "track" }
+"~/.config/herdr/plugins.json" = { mode = "track" }
+"~/.config/herdr/plugins/config" = { mode = "track", exclude = [".env", "herdr-lazygit/generated.yml", "herdr-lazygit/layout-*.yml"] }
+"~/.config/hunk" = { mode = "track" }
+"~/.config/hype" = { mode = "track" }
+"~/.config/hypr" = { mode = "track" }
+"~/.config/hypr/bindings.lua" = { mode = "track", autosave = false }
+"~/.config/hypr/input.lua" = { mode = "track", autosave = false }
+"~/.config/hypr/looknfeel.lua" = { mode = "track", autosave = false }
+"~/.config/hyprland-mimeapps.list" = { mode = "track" }
+"~/.config/hyprland-preview-share-picker" = { mode = "track" }
+"~/.config/imv" = { mode = "track" }
+"~/.config/jellyfin-mpv-shim" = { mode = "track", exclude = ["users.json*", "*.lock*", "offline"] }
+"~/.config/kitty" = { mode = "track" }
+"~/.config/lazydocker" = { mode = "track" }
+"~/.config/lazygit" = { mode = "track" }
+"~/.config/mimeapps.list" = { mode = "track", autosave = false }
+"~/.config/mise" = { mode = "track" }
+"~/.config/nushell" = { mode = "track" }
+"~/.config/obsidian/obsidian.json" = { mode = "track" }
+"~/.config/obsidian/user-flags.conf" = { mode = "track" }
+"~/.config/omafin/config.json" = { mode = "track" }
+"~/.config/omarchy" = { mode = "track" }
+"~/.config/omarchy/shell.json" = { mode = "track", autosave = false }
+"~/.config/opencode/.gitignore" = { mode = "track" }
+"~/.config/opencode/herdr-opencode" = { mode = "track" }
+"~/.config/opencode/herdr-tui-session.js" = { mode = "track" }
+"~/.config/opencode/opencode.json" = { mode = "track" }
+"~/.config/opencode/package-lock.json" = { mode = "track" }
+"~/.config/opencode/package.json" = { mode = "track" }
+"~/.config/opencode/plugins" = { mode = "track" }
+"~/.config/opencode/service.json" = { mode = "track" }
+"~/.config/opencode/tui.json" = { mode = "track" }
+"~/.config/opencode/tui.jsonc" = { mode = "track" }
+"~/.config/openknowledge" = { mode = "track", exclude = ["*.lock", "telemetry.json"] }
+"~/.config/qmd" = { mode = "track", exclude = ["trusted.json"] }
+"~/.config/rtk" = { mode = "track" }
+"~/.config/rust-analyzer" = { mode = "track" }
+"~/.config/spotifast" = { mode = "track" }
+"~/.config/starship.toml" = { mode = "track" }
+"~/.config/sunshine" = { mode = "track", exclude = ["credentials", "sunshine.log*", "sunshine_state.json"] }
+"~/.config/superwhisper" = { mode = "track", exclude = ["*.lock", "*.bak", ".json-migration-complete", "cloud-usage.json", "cloud-device-id"] }
+"~/.config/systemd" = { mode = "track" }
+"~/.config/termix" = { mode = "track", exclude = ["*.log"] }
+"~/.config/tmux" = { mode = "track" }
+"~/.config/user-dirs.dirs" = { mode = "track" }
+"~/.config/user-dirs.locale" = { mode = "track" }
+"~/.config/uwsm" = { mode = "track" }
+"~/.config/vlc" = { mode = "track" }
+"~/.config/voxtype" = { mode = "track" }
+"~/.config/wireplumber" = { mode = "track" }
+"~/.config/worktrunk" = { mode = "track" }
+"~/.config/xdg-desktop-portal" = { mode = "track" }
+"~/.config/xdg-terminals.list" = { mode = "track" }
+"~/.config/xournalpp" = { mode = "track" }
+"~/.config/zed" = { mode = "track" }
+"~/.config/zen/mowwnclt.Default (release)/chrome/zen-themes.css" = { mode = "track" }
+"~/.config/zen/profiles.ini" = { mode = "track" }
+"~/.profile" = { mode = "track" }
