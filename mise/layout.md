@@ -1,0 +1,73 @@
+---
+permalink: config/mise/layout
+type: plan
+---
+
+# mise layout: one shared base, one file per environment
+
+Status: **plan, 2026-11-30.** Nothing applied yet except the laptop's
+sync mode. Started because "sync everything 1-to-1" broke down: Omarchy
+refreshes overwrote shared files, plaintext tokens rode along into the
+shared history, and an invalid entry from the workstation (`"~/Games" = {}`)
+paused all sharing (15 conflicts, 2026-11-29..30).
+
+## the layout
+
+| file | holds | shared? |
+|---|---|---|
+| `~/.config/mise/config.toml` | what every environment gets: tools, settings, shared `[dotfiles]` | yes, tracked |
+| `~/.config/mise/config.<env>.toml` | what only that environment gets: tools, `[bootstrap]` parts, `[dotfiles]` entries | yes, tracked (every machine can read every env's file; only its own is loaded) |
+| `~/.config/mise/miserc.local.toml` | `env = ["<env>"]`: which environment this machine is | no, never tracked |
+| `~/.config/mise/config.local.toml` | origin connection, sync mode, one-off overrides | no, never tracked |
+| `~/.config/mise/*.secret.env` | secret values, 0600, loaded by `_.file` until fnox | no, never tracked |
+
+Environments: `laptop`, `workstation`, later `container`, `remote`.
+Several can stack (`env = ["workstation", "gpu"]`); `env_sets` in a
+shared `miserc.toml` can name a group.
+
+## three kinds of tracked file
+
+- **shared**: the same on every machine. Declared in `config.toml`.
+- **only here**: one environment tracks it at all (sunshine and the
+  quadlet units on the workstation). Declared in `config.<env>.toml`.
+- **same path, different content**: every machine has the file but its
+  own version (`hypr/monitors.lua`). Declared once in `config.toml` with
+  `variants = [{ profile = "laptop" }, { profile = "workstation" }]`,
+  or `[{ machine = true }]` when it's tied to the hardware, not the role.
+
+Anything not declared is not tracked. Generated files (completions,
+lockfiles, caches) and tools no longer used are left out on purpose, and
+`coverage.md` says why.
+
+## verified (2026-11-30, mise 2026.11.14)
+
+- A `[dotfiles]` entry in `config.<env>.toml` is only declared when that
+  env is active: with `-E laptoptest` `mise dot paths` showed it
+  (`declared_in=config.laptoptest.toml`); without, it didn't exist.
+- `config.local.toml` and `*.secret.env` are excluded by `[history]
+  exclude`.
+- `history.sync` can be overridden per machine in `config.local.toml`
+  (`[settings.history] sync = "manual"`): the laptop is manual since
+  2026-11-30.
+
+## not verified yet
+
+- What a pull does with a file whose entry only exists in another
+  machine's `config.<env>.toml`.
+- `profile` variants selected through `miserc.local.toml` (the docs only
+  show `-E`).
+- `miserc.local.toml` excluded from history (check before relying on it).
+
+## rebuild on the laptop
+
+The laptop can afford to break, so it gets rebuilt from an empty
+`[dotfiles]` instead of reshuffling 149 entries. Files on disk stay where
+they are; only what's declared and its history start over.
+
+1. Decide the history: fresh store or keep the old one (below).
+2. `miserc.local.toml` with `env = ["laptop"]`; empty `config.laptop.toml`.
+3. Declare groups one at a time, each with its reason, in this order:
+   shell, git and core tools, agents, desktop, apps. Every entry goes
+   through `mise dot track --dry-run` first (secrets check, file count).
+4. When the laptop is right, it becomes the base the workstation adopts
+   (its own pass, with skogix, not from the laptop).

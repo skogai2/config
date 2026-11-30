@@ -12,6 +12,7 @@ replaces none of it.
 <routes>
 
 - bootstrap.md - declared machine state: what's declared, per-part decisions, gotchas
+- layout.md - plan: shared `config.toml` + `config.<env>.toml` per environment (laptop, workstation, ...), laptop rebuilt from an empty `[dotfiles]`
 - dotfiles.md - `~/.config` tracked in place: rules, excludes, watcher, history of fixes
 - adopt.md - how `mise dot` history becomes a bootstrapped machine (`--adopt`, step order, what gets saved, watcher timing), read from the mise source
 - dotfiles-upstream.md - read before changing a dotfile through the origin repo. Never commit secrets there.
