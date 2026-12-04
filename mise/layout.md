@@ -98,6 +98,22 @@ saves locally. The laptop connects to the new one with `mise dot origin
 set`, which pushes every checkpoint saved before connecting, so its
 history gets searched for secrets first.
 
+Workstation join (2026-12-04, in progress): the laptop publishes to
+`skogai/.dotfiles` (27 checkpoints, history scanned: no plaintext
+secrets). Draft `config.workstation.toml` in `.skogai/tmp/ws-join/`
+(gitignored): mbx cargo wrapper, `OLLAMA_*`, `SKOGAI_AGENT`, the master age
+key and gce ssh key in `[settings.age]`, empty `[dotfiles]`. Decided by
+skogix: auto stage/commit hooks off on the workstation (shared has them
+on); no `FNOX_PROFILE`, fnox runs on its default profile. Left out:
+`BW_SESSION` (plaintext session key, never carried over).
+Before relying on the default profile: the workstation's
+`fnox/fnox.toml` keeps `STEAM_SKOGAI_API_KEY` and the
+`git-tokens.secret.env` file under `[profiles.skogix]`, and the new repo
+dropped `fnox.toml` for `fnox/config.toml`, so move those two into the
+default `[secrets]`/`[files]` of `fnox/config.toml` during the join.
+Remaining steps: old store aside, `miserc.local.toml`, copy the draft,
+connect, pull.
+
 Done 2026-12-04, first real save: the laptop is connected to
 `https://github.com/skogai/.dotfiles.git` on branch **`main`**, sync
 `manual` (`[history.origin]` in `config.local.toml`). The repo wasn't
