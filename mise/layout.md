@@ -98,7 +98,23 @@ saves locally. The laptop connects to the new one with `mise dot origin
 set`, which pushes every checkpoint saved before connecting, so its
 history gets searched for secrets first.
 
-Workstation join (2026-12-04, in progress): the laptop publishes to
+Workstation joined (2026-12-04 05:26): old store at
+`~/.local/state/mise/history.old-2026-12-04` (plus `config.toml.pre-join`
+and the old `conf.d/dotfiles-tracking.toml`; holds plaintext secrets, never
+publish). `mise dot origin set` refuses an unrelated history (connecting
+saves a first checkpoint), so the join was
+`mise bootstrap --adopt https://github.com/skogai/.dotfiles --replace-history --take-remote-all --only dotfiles --yes`
+after a `--dry-run`: 30 files written, no other bootstrap part ran. Sync
+is `manual` in `config.local.toml`, the watcher unit is stopped (still
+enabled: it starts again at boot, saving locally only). `config.workstation.toml`
+is tracked from the shared `[dotfiles]`. `STEAM_SKOGAI_API_KEY` and the
+`git-tokens.secret.env` file moved into the default profile of
+`fnox/config.toml` (both decrypt; encrypted to the laptop key only, so
+`fnox reencrypt` adds the master). `~/.ssh/skogix-age.txt` is the live
+master key again (re-created by skogix, 600). Bare `false` in mise
+`[env]` unsets a variable, so the hook settings are the string `"false"`.
+
+Join notes from before it ran: the laptop publishes to
 `skogai/.dotfiles` (27 checkpoints, history scanned: no plaintext
 secrets). Draft `config.workstation.toml` in `.skogai/tmp/ws-join/`
 (gitignored): mbx cargo wrapper, `OLLAMA_*`, `SKOGAI_AGENT`, the master age
