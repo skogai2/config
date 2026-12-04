@@ -81,6 +81,13 @@ they are; only what's declared and its history start over.
 4. When the laptop is right, it becomes the base the workstation adopts
    (its own pass, with skogix, not from the laptop).
 
+Workstation backup before any of that touches it (2026-12-04):
+`~/.local/state/mise/backups/workstation-2026-12-04.bundle` (0600, 98M), a
+`git bundle --all` of the whole history store up to checkpoint 3210
+(3035 checkpoints, 501 files). Holds plaintext secrets: never commit or
+push it. Restore with `git clone <bundle> <dir>`. Not in it: the unsaved
+edits to `herdr-app/keys.json` and `omarchy/shell.json`.
+
 ## declared so far (laptop rebuild)
 
 ### 1. shell: shared, `config.toml` (2026-11-30, checkpoint 1)
