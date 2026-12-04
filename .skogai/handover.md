@@ -1,4 +1,23 @@
-# handover (2026-11-28)
+# handover (2026-12-04)
+
+## step 1 of the mise layout rebuild: done (2026-12-04)
+
+- Both machines sync dotfiles through the new private
+  `skogai/.dotfiles` (clean history, scanned), manual sync, one shared
+  `config.toml` plus `config.<env>.toml`, env picked by
+  `miserc.local.toml`. Details and the exact join commands:
+  `mise/layout.md`. Workstation at `5b6de2f`; the laptop needs a
+  `mise dot pull` to get tonight's commits.
+- fnox: default profile only, `fnox/config.toml`, re-encrypted to the
+  master (`~/.ssh/skogix-age.txt`, re-created) and laptop keys.
+- Backups (plaintext secrets, never publish):
+  `~/.local/state/mise/backups/workstation-2026-12-04.bundle`,
+  `~/.local/state/mise/history.old-2026-12-04`, laptop's
+  `history.old-2026-11-30`.
+- Next: rotate both git tokens and the Steam key; archive
+  `skogai2/.dotfiles`; `.bashrc:50` bare `atuin init`; declare the
+  remaining groups (git/core tools, agents, desktop, apps), then
+  `coverage` and `dot-capture` in `bin/health` pass again.
 
 ## where we are
 
