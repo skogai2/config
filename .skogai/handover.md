@@ -14,8 +14,14 @@
   `~/.local/state/mise/backups/workstation-2026-12-04.bundle`,
   `~/.local/state/mise/history.old-2026-12-04`, laptop's
   `history.old-2026-11-30`.
-- Next: rotate both git tokens and the Steam key; archive
-  `skogai2/.dotfiles`; `.bashrc:50` bare `atuin init`; declare the
+- Later the same day: skogix cleaned `[env]` in `~/.config/mise/config.toml`:
+  `_.file` git-tokens loader, `git-tokens.secret.env`, the Steam key and
+  stale vars gone; saved as checkpoint 39, **not yet published**
+  (`mise dot sync` needs skogix). No plaintext secret in the new origin's
+  history (Steam is a fnox provider ref). The bare `atuin init bash` at the
+  end of `~/.bashrc` is removed: it re-bound ctrl-r and the up arrow.
+- Next: rotate both git tokens and the Steam key (leaked only on the old
+  origin and backups); archive `skogai2/.dotfiles`; declare the
   remaining groups (git/core tools, agents, desktop, apps), then
   `coverage` and `dot-capture` in `bin/health` pass again.
 
