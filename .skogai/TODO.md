@@ -1,3 +1,4 @@
+- [ ] mise; revisit decisions, one issue at a time (milestone "mise: revisit decisions (2026-12)", skogai2/config #2-#13; #2 upgrade first)
 - [~] mise; go over and make sure this is setup (plan: PROJECT.md):
   - [~] mise; bootstrap (full fresh-machine run still untested)
   - [ ] test environment: container / test user for bootstrap + adopt runs (PROJECT.md §1)
