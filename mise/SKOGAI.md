@@ -96,8 +96,39 @@ aliases (`../shell/atuin.md`); who owns what is walkthrough item 3.
 - Everything else (`ls`, `outdated`, `doctor`, `--help`) goes through
   Bash.
 
+## upgrade to 2026.12.2 (2026-12-04, issue #2)
+
+`mise self-update` from 2026.11.14. Before and after were the same:
+`bootstrap plan` 17 unchanged / 0 unknown, the `cargo` command wrapper
+still points at `~/.local/bin/mise`, `bin/health` has the same failures
+(none from mise). Nothing used `ubi:`. `~/Work/mise.lock` stays at
+`lockfile_version = 4` and still reads (`mise install --dry-run`: all
+installed). New lockfiles are rev 5, older mise can't read them, and
+`mise lock --upgrade` converts.
+
+What changed and touches our pages (release notes v2026.11.15..12.2):
+- Trust: a mise command typed on a terminal now trusts the project config
+  (one-time notice, with an undo command). Activation, shims, scripts and
+  paranoid mode don't. `trusted_config_paths` ignores relative entries.
+  `mise use -g` no longer marks `~` as trusted. `mise trust --worktrees`
+  covers every worktree of a repo. -> #10 (paranoid).
+- The command-wrapper dir now comes first on PATH for `mise x`, tasks,
+  `mise env` and shims. Wrapped commands keep the shims on PATH.
+- Dotfiles: the watcher folds autosaves within 5 min into one checkpoint;
+  `mise dot track` writes to `write_targets.dotfiles`; dirs with a
+  `CACHEDIR.TAG` are skipped; `[history] git_name` takes `{hostname}`
+  (`bootstrap.md` open item).
+- Bootstrap: `[bootstrap.settings.git]` (global git config keys, not
+  experimental), `[bootstrap.ssh]` (`authorized_keys`, `~/.ssh/config`),
+  `[bootstrap.tools.<account>]` (tools for another user, e.g. agents),
+  `mise bootstrap status --last-applied`, pull mode, rolling remotes.
+- age: `AGE-PLUGIN-…` identities (TPM, YubiKey, Secure Enclave) decrypt
+  `[env]` values. Nothing about post-quantum keys. -> #8.
+- `ubi:` removed; `npm:` tools pinned by full SHA-256.
+
 ## check (2026-10-31)
 
+- (2026-12-04: now 2026.12.2, see the upgrade section above.)
 - mise 2026.10.17; 2026.10.23 available. After `mise self-update`, run
   `mise bootstrap plan` (the watcher unit drifts on upgrades).
 - `mise bootstrap plan`: 13 unchanged, 0 to do. `repos status`: both
