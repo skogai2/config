@@ -1,0 +1,60 @@
+# Throwaway Arch machine for trying `mise bootstrap --adopt` before it runs
+# on a real one. Built and driven by bin/testbox; read mise/testbox.md.
+#
+# What it has, and why:
+# - systemd as PID 1, so services, systemd units and `systemctl --user`
+#   behave like on a booted machine.
+# - user `skogix` (uid 1000, wheel, passwordless sudo): the config hardcodes
+#   /home/skogix, and bootstrap's packages step needs root.
+# - mise from its GitHub release into ~/.local/bin, the same place the real
+#   machines use (mise/bootstrap.md, decision #3). Nothing else from our
+#   config is preinstalled: bootstrap has to bring it.
+# - git and sudo only. zsh, fish, podman and friends come from
+#   [bootstrap.packages], which is part of what the test checks.
+
+ARG BASE=docker.io/library/archlinux:latest
+FROM ${BASE}
+
+# SYNC=0 skips pacman, for networks with no Arch mirror; BASE must then
+# already have git and sudo (bin/testbox --base).
+ARG SYNC=1
+RUN if [ "$SYNC" = 1 ]; then \
+      pacman -Syu --noconfirm --needed git sudo base-devel && pacman -Scc --noconfirm; \
+    fi \
+ && command -v git && command -v sudo
+
+# /origin.git is bin/testbox's read-only copy of the setup repo, owned by the
+# host user; without safe.directory git refuses it and the adopt fails with
+# "couldn't find remote ref refs/remotes/origin/setup".
+# Images with a build user (like the AUR ones) may hold uid 1000 already.
+RUN if getent passwd 1000 >/dev/null; then userdel -r "$(getent passwd 1000 | cut -d: -f1)" || true; fi \
+ && useradd -m -u 1000 -G wheel -s /bin/bash skogix \
+ && printf 'skogix ALL=(ALL:ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/10-testbox \
+ && chmod 0440 /etc/sudoers.d/10-testbox \
+ && mkdir -p /var/lib/systemd/linger && touch /var/lib/systemd/linger/skogix \
+ && git config --system --add safe.directory /origin.git
+
+# mise picks run0 when it finds no sudo; run0 needs polkit. Say sudo.
+ENV MISE_SYSTEM_PACKAGES_ELEVATE_WITH=sudo
+
+# bin/testbox passes the version the host runs, so the box tests what the
+# machines have; --mise-version picks another. Checked against the release's
+# SHASUMS256.txt.
+ARG MISE_VERSION
+RUN set -e; \
+    test -n "$MISE_VERSION" || { echo "MISE_VERSION not set" >&2; exit 1; }; \
+    base="https://github.com/jdx/mise/releases/download/v${MISE_VERSION}"; \
+    bin="mise-v${MISE_VERSION}-linux-x64"; \
+    cd /tmp; \
+    curl -fsSL -o "$bin" "$base/$bin"; \
+    curl -fsSL "$base/SHASUMS256.txt" | grep -E " (\./)?${bin}\$" | sed 's# \./# #' | sha256sum -c -; \
+    install -d -o skogix -g skogix /home/skogix/.local /home/skogix/.local/bin; \
+    install -m 0755 -o skogix -g skogix "$bin" /home/skogix/.local/bin/mise; \
+    rm "$bin"; \
+    su - skogix -c '~/.local/bin/mise --version'
+
+# The real machines have ~/.local/bin on PATH from the login shell.
+RUN printf 'export PATH="$HOME/.local/bin:$PATH"\n' > /etc/profile.d/10-local-bin.sh
+
+STOPSIGNAL SIGRTMIN+3
+CMD ["/usr/lib/systemd/systemd"]

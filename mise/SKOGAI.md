@@ -14,6 +14,7 @@ replaces none of it.
 - bootstrap.md - declared machine state: what's declared, per-part decisions, gotchas
 - layout.md - plan: shared `config.toml` + `config.<env>.toml` per environment (laptop, workstation, ...), laptop rebuilt from an empty `[dotfiles]`
 - dotfiles.md - `~/.config` tracked in place: rules, excludes, watcher, history of fixes
+- testbox.md - throwaway Arch container for trying `mise bootstrap --adopt` before a real machine (`../bin/testbox`): options, what's in it, first results
 - adopt.md - how `mise dot` history becomes a bootstrapped machine (`--adopt`, step order, what gets saved, watcher timing), read from the mise source
 - dotfiles-upstream.md - read before changing a dotfile through the origin repo. Never commit secrets there.
 - old-dotfiles.md - the old rcm repo (`~/.local/src/old-skogai/dotfiles`): inventory against the live machine, no decisions

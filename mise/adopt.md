@@ -149,9 +149,10 @@ the origin's mode is written (`--adopt` writes none).
 
 ## open
 
-- Not tried yet: the full run on a fresh container (PROJECT.md §1).
-  Expect conflicts on files the base system already wrote (Omarchy's
-  `hypr`, `fish`, ...): `--take-remote-all` is the likely answer, to be
-  confirmed in that test.
+- The full run on a fresh container: started with `bin/testbox`
+  (`testbox.md`). On plain Arch the adopt pauses on `.bashrc` and
+  `.bash_profile` from `/etc/skel`, and `--take-remote-all` gets past them
+  (2026-12-04). Omarchy's own files (`hypr`, `fish`, ...) and the parts
+  after `dotfiles` are still untried.
 - Does `skogai2/.dotfiles` still have `main` as its default branch, with
   the marker on it? Only the local store was checked.

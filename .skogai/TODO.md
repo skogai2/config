@@ -1,7 +1,7 @@
 - [ ] mise; revisit decisions, one issue at a time (milestone "mise: revisit decisions (2026-12)", skogai2/config #2-#13; #2 upgrade first)
 - [~] mise; go over and make sure this is setup (plan: PROJECT.md):
   - [~] mise; bootstrap (full fresh-machine run still untested)
-  - [ ] test environment: container / test user for bootstrap + adopt runs (PROJECT.md §1)
+  - [~] test environment: `bin/testbox` (mise/testbox.md); adopt + dotfiles tested, packages/tools/services still need a podman run on a real machine
   - [ ] mise; config
   - [ ] mise; daemons
   - [x] mise; dotfiles with origin and deeper knowledge of how it works (mise/dotfiles.md, mise/dotfiles-upstream.md)

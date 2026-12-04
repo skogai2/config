@@ -49,9 +49,11 @@ Status as of 2026-10-25. `[x]` done, `[~]` in progress, `[ ]` not started.
   origin is `skogai2/skogix` now)
 - [x] fresh-machine adopt tested for dotfiles; upstream edits through an
   origin clone tested (`mise/dotfiles-upstream.md`)
-- [ ] a standing test environment (skogix, 2026-11-11): a container
+- [~] a standing test environment (skogix, 2026-11-11): a container
   and/or a real test user, so every bootstrap/dotfiles change is tried
-  there before this machine. First run: the full fresh-machine adopt
+  there before this machine. 2026-12-04: `bin/testbox`
+  (`mise/testbox.md`); adopt and dotfiles run there, packages, tools and
+  services still need a run with podman on a real machine. First run: the full fresh-machine adopt
   (packages, accounts, repos, tools, services; expect conflicts with
   files the base system wrote, `mise/adopt.md`). Submodules: answered,
   only with `submodules = true`
