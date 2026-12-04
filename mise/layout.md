@@ -128,6 +128,17 @@ Cleanup 2026-12-04: `~/.config/mise` holds only `config.toml`,
 48 patterns to 5, one per thing that needs it (checkpoint 21, published
 `faa4531`); the old `config.toml` is in the same cleanup dir.
 
+`~/.config/fnox/config.toml` tracked **plain** (checkpoint 26,
+2026-12-04): it holds the age provider (public recipients) and secrets
+as age ciphertext only, safe to publish by fnox's design; encrypting it
+again would hide only the secret names and make its diffs unreadable.
+skogix cut fnox down the same day to this one file with one secret
+(`SKOGIX_TEST_SECRET`, default profile); `fnox.toml`, `~/.config/fnox.toml`,
+`~/fnox.toml`, the profiles and `FNOX_PROFILE` are gone, and so is the
+`fnox/fnox.toml` entry. A shell started before that still has
+`FNOX_PROFILE=skogix` and fails with `Profile 'skogix' not found`: open
+a new one.
+
 The master key `~/.ssh/skogix-age.txt` is backed up in skogix's password
 manager (2026-12-04): a new machine needs it, then `mise bootstrap
 --adopt`.
