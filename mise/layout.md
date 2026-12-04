@@ -255,25 +255,6 @@ rev-list --all --objects | cut -d' ' -f1 | git
 --git-dir=$HOME/.local/state/mise/history/repo.git cat-file --batch |
 grep -a -c not-a-real-secret` prints `0`.
 
-### 3. git and core tools: shared, `config.toml` (2026-12-04, checkpoint 41)
-
-Every machine commits, pushes and makes worktrees the same way.
-
-| entry | why |
-|---|---|
-| `~/.config/git/config`, `~/.config/git/ignore` | git identity, aliases, global ignores |
-| `~/.config/gh/config.yml` | gh preferences and aliases |
-| `~/.config/worktrunk/config.toml` | `wt` worktree hooks and commit-message command |
-
-The github.com/gist credential helper pointed at
-`mise/installs/github-cli/2.106.0/...` (breaks on prune and on any other
-machine); now `!"$HOME/.local/share/mise/shims/gh" auth git-credential`,
-checked with `git credential fill` and `git ls-remote`.
-
-Left out on purpose: `gh/hosts.yml` (auth token), `git/config.bak`
-(stale copy), `git/hooks` (dead symlink into `~/claude/dotfiles`),
-`lazygit/config.yml` (empty), `gita` (per-machine repo list).
-
 ### found on the way
 
 - `[bootstrap.services.mise-history]` (the watcher) was removed from
