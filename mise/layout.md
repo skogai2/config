@@ -129,6 +129,30 @@ secret patterns on 2026-12-04; global `[history] exclude`),
 `atuin/permissions.ai.toml`, `starship.toml` (not needed, skogix
 2026-12-04; dropped at checkpoint 8, earlier versions stay in history).
 
+### 2. secrets: shared, `config.toml` (2026-12-04, checkpoint 11)
+
+| entry | why |
+|---|---|
+| `~/.config/fnox/fnox.toml` (`encrypt = true`) | fnox secrets; values are fnox ciphertext already, the history copy is encrypted again by mise |
+
+`[history.encryption] recipients` held the path
+`"~/.config/fnox/fnox.toml"` (a file path where a public key goes); now
+the laptop key `age100lv8…dx50` (`~/.config/fnox/age.txt`, see
+`../secrets/fnox.md`). Only one recipient so far: a workstation key and
+an offline recovery key go in before they need to read anything, then
+`mise dot save --re-encrypt` (versions saved earlier stay readable only
+to the old list).
+
+Not tracked: the private key (`fnox/age.txt`, `~/.ssh/age.txt`), and
+`fnox/config.toml` (in `[history] exclude`).
+
+How a stored encrypted file looks, and how it was checked: the blob is a
+`mise-encrypted-file-v1` header, then an age payload; decrypted, that's
+zstd; decompressed, a short path/mode header followed by the file. The
+last `<file size>` bytes matched the live file with `cmp`. `mise dot
+history diff` reports encrypted files as `changed` even when they aren't
+(it doesn't decrypt).
+
 ### found on the way
 
 - `[bootstrap.services.mise-history]` (the watcher) was removed from

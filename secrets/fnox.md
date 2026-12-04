@@ -8,6 +8,23 @@ exists, and `/etc/skogai/fnox.toml` exists, root-owned as decided below
 mise side (how secrets reach `mise bootstrap` and tasks) is in
 `../mise/secrets.md`.
 
+## On the laptop (2026-12-04)
+
+What's really there, ahead of the plan below:
+
+- One age key, `~/.config/fnox/age.txt` (public `age100lv8…dx50`), 0600
+  since 2026-12-04 (was 0644). skogix copied it to `~/.ssh/age.txt`
+  the same day (0644 there: `secrets/health` `age-keys` fails until it's
+  0600). `~/.ssh/skogix-age.txt` doesn't exist on the laptop.
+- fnox encrypts to that key (`providers.age` in
+  `~/.config/fnox/config.toml`), and mise reads it as its identity
+  (`age.identity_files`) and encrypts history to it
+  (`[history.encryption] recipients`, `../mise/layout.md`).
+- From `~/.config/fnox`, fnox loads four configs: `fnox/fnox.toml`,
+  `~/.config/fnox.toml`, `~/fnox.toml`, `fnox/config.toml` (`fnox
+  config-files`). `fnox check`: 7 secrets, healthy; `fnox scan`: no
+  plaintext.
+
 ## Model
 
 - Secrets are stored with fnox, encrypted with age. `fnox.toml` holds only
