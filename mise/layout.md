@@ -49,6 +49,9 @@ lockfiles, caches) and tools no longer used are left out on purpose, and
 - `history.sync` can be overridden per machine in `config.local.toml`
   (`[settings.history] sync = "manual"`): the laptop is manual since
   2026-11-30.
+- `miserc.local.toml` is excluded from history: the manifest's exclude
+  list has `~/.config/mise/*.local.toml` (2026-12-04, checked by the
+  pattern, not by trying to track the file).
 
 ## not verified yet
 
@@ -56,7 +59,6 @@ lockfiles, caches) and tools no longer used are left out on purpose, and
   machine's `config.<env>.toml`.
 - `profile` variants selected through `miserc.local.toml` (the docs only
   show `-E`).
-- `miserc.local.toml` excluded from history (check before relying on it).
 
 ## rebuild on the laptop
 
@@ -95,6 +97,16 @@ disconnected from it (`mise dot origin --remove`); its watcher still
 saves locally. The laptop connects to the new one with `mise dot origin
 set`, which pushes every checkpoint saved before connecting, so its
 history gets searched for secrets first.
+
+Laptop history checked before it becomes the base (2026-12-04): 6
+checkpoints (the shell baseline 2026-11-30 21:14, then five `zsh/.zshrc`
+edits up to 2026-12-01 01:26), 17 entries / 21 files, one branch,
+`git fsck --full` clean, working tree equal to checkpoint 6, no origin.
+Every file in every checkpoint was grepped for tokens, keys, passwords
+and long literal exports: no secrets (the hits were `credstore inject` in
+`.bashrc`, atuin's stock comments and the `*.secret.env` excludes). No
+recipients, so it isn't encrypted. The manifest's exclude list still has
+~45 patterns from the old setup that match nothing tracked now.
 
 ## declared so far (laptop rebuild)
 
