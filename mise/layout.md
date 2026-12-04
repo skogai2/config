@@ -119,6 +119,15 @@ the history, not under `home/`. Left for the file-by-file pass:
 `files/` and `config/files/` (two copies of `cloudflared.service`),
 `.skogai/config/mise.toml`.
 
+Cleanup 2026-12-04: `~/.config/mise` holds only `config.toml`,
+`config.laptop.toml`, `config.local.toml`, `miserc.local.toml`,
+`git-tokens.secret.env`; `conf.d/` (empty), `files/` and `config/files/`
+(two copies of `cloudflared.service`, unreferenced) and
+`.skogai/config/mise.toml` (not loaded) moved to
+`~/.local/state/mise/cleanup-2026-12-04/`. `[history] exclude` cut from
+48 patterns to 5, one per thing that needs it (checkpoint 21, published
+`faa4531`); the old `config.toml` is in the same cleanup dir.
+
 The master key `~/.ssh/skogix-age.txt` is backed up in skogix's password
 manager (2026-12-04): a new machine needs it, then `mise bootstrap
 --adopt`.
