@@ -20,20 +20,17 @@ What's really there, ahead of the plan below:
     private GitHub repo): keeping this key out of that repo is skogix's.
   - **laptop** `~/.config/fnox/age.txt` (public `age100lv8…dx50`), 0600
     since 2026-12-04 (was 0644). The daily, unattended key.
-- fnox encrypts to both (`providers.age` recipients in
-  `~/.config/fnox/config.toml`); `fnox -P skogix reencrypt --force`
-  redid all 7 secrets and the `git-tokens.secret.env` file. The configs
-  as they were before are in `~/.local/state/fnox-backup-2026-12-04/`.
+- fnox encrypts to both (`providers.age` recipients). Since
+  2026-12-04 (skogix's cleanup) fnox has one config,
+  `~/.config/fnox/config.toml`, with one secret (`SKOGIX_TEST_SECRET`)
+  and no profiles; it's tracked plain in the dotfiles history
+  (`../mise/layout.md`). The configs before the cleanup are in
+  `~/.local/state/fnox-backup-2026-12-04/`.
 - mise reads the laptop key as its identity (`age.identity_files`) and
-  encrypts history to both (`[history.encryption] recipients`,
-  `../mise/layout.md`).
-- From `~/.config/fnox`, fnox loads four configs: `fnox/fnox.toml`,
-  `~/.config/fnox.toml`, `~/fnox.toml`, `fnox/config.toml` (`fnox
-  config-files`). `fnox scan`: no plaintext.
+  encrypts history to both (`[history.encryption] recipients`).
 - Testing a key: `FNOX_AGE_KEY_FILE=<key> fnox get <NAME> | wc -c`
   (nonzero = decrypts; a wrong key errors with `No matching keys`).
-  Checked 2026-12-04: master alone decrypts all 7 and the file (sha256
-  equal to the live file). `fnox check` is no test: it passes even with
+  Checked 2026-12-04: master alone decrypts `SKOGIX_TEST_SECRET`. `fnox check` is no test: it passes even with
   a key that can't decrypt anything.
 
 ## Model
