@@ -153,6 +153,26 @@ last `<file size>` bytes matched the live file with `cmp`. `mise dot
 history diff` reports encrypted files as `changed` even when they aren't
 (it doesn't decrypt).
 
+Demo, `~/.config/fnox/myexamplesecret.txt` (throwaway value
+`not-a-real-secret-v1`/`-v2`, 0600, `encrypt = true`), 2026-12-04:
+
+1. `mise dot track --encrypt` saved it as checkpoint 12.
+2. No object anywhere in the history repo contains the value in plaintext.
+3. Editing it to v2: the watcher saved checkpoint 13 by itself, still
+   encrypted.
+4. `mise dot rollback --to 12 -y <file>` wrote v1 back (mise decrypts
+   on restore) and kept the 0600 mode.
+5. With the identity settings pointed at nothing
+   (`MISE_AGE_IDENTITY_FILES='[]' MISE_AGE_KEY_FILE=/nonexistent`) the
+   same rollback exits 1, `cannot unlock …: No matching keys found`, and
+   leaves the file alone. mise also tried `~/.ssh/id_rsa`
+   (`age.ssh_identity_files`) and skipped it: it has a passphrase.
+
+Rerun step 2: `git --git-dir=$HOME/.local/state/mise/history/repo.git
+rev-list --all --objects | cut -d' ' -f1 | git
+--git-dir=$HOME/.local/state/mise/history/repo.git cat-file --batch |
+grep -a -c not-a-real-secret` prints `0`.
+
 ### found on the way
 
 - `[bootstrap.services.mise-history]` (the watcher) was removed from
