@@ -137,11 +137,16 @@ secret patterns on 2026-12-04; global `[history] exclude`),
 
 `[history.encryption] recipients` held the path
 `"~/.config/fnox/fnox.toml"` (a file path where a public key goes); now
-the laptop key `age100lv8…dx50` (`~/.config/fnox/age.txt`, see
-`../secrets/fnox.md`). Only one recipient so far: a workstation key and
-an offline recovery key go in before they need to read anything, then
-`mise dot save --re-encrypt` (versions saved earlier stay readable only
-to the old list).
+the master `age10233kmd5…4zyj` (`~/.ssh/skogix-age.txt`) and the laptop
+key `age100lv8…dx50` (`~/.config/fnox/age.txt`), see
+`../secrets/fnox.md`. The workstation key goes in before it needs to
+read anything.
+
+Adding a recipient re-encrypts only the latest version of each file
+(the watcher did it on its own at checkpoint 17; `mise dot save
+--re-encrypt` then had nothing left to do). Checked by decrypting every
+saved version with the master alone: checkpoints 11-16 open only with
+the laptop key, 17 opens with either.
 
 Not tracked: the private key (`fnox/age.txt`, `~/.ssh/age.txt`), and
 `fnox/config.toml` (in `[history] exclude`).

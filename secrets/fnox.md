@@ -2,8 +2,8 @@
 
 A living record of how secrets are encrypted and which user can decrypt
 them, updated directly as the agreement changes. **Status: draft
-(2026-10-14).** Mostly not set up yet, except: `~/.ssh/skogix-age.txt`
-exists, and `/etc/skogai/fnox.toml` exists, root-owned as decided below
+(2026-10-14).** Mostly not set up yet; the laptop's real state is
+below. `/etc/skogai/fnox.toml` exists, root-owned as decided below
 (chowned 2026-11-06; `secrets/health` `fnox-config` checks it). The
 mise side (how secrets reach `mise bootstrap` and tasks) is in
 `../mise/secrets.md`.
@@ -12,18 +12,29 @@ mise side (how secrets reach `mise bootstrap` and tasks) is in
 
 What's really there, ahead of the plan below:
 
-- One age key, `~/.config/fnox/age.txt` (public `age100lv8…dx50`), 0600
-  since 2026-12-04 (was 0644). skogix copied it to `~/.ssh/age.txt`
-  the same day (0644 there: `secrets/health` `age-keys` fails until it's
-  0600). `~/.ssh/skogix-age.txt` doesn't exist on the laptop.
-- fnox encrypts to that key (`providers.age` in
-  `~/.config/fnox/config.toml`), and mise reads it as its identity
-  (`age.identity_files`) and encrypts history to it
-  (`[history.encryption] recipients`, `../mise/layout.md`).
+- Two age keys, both classic x25519 (mise refuses to mix them with
+  post-quantum ones):
+  - **master** `~/.ssh/skogix-age.txt` (public `age10233kmd5…4zyj`),
+    0600, made 2026-12-04 with `age-keygen -pq=false`. No passphrase yet.
+    `~/.ssh` itself is skogix's to manage (its own git repo, pushed to a
+    private GitHub repo): keeping this key out of that repo is skogix's.
+  - **laptop** `~/.config/fnox/age.txt` (public `age100lv8…dx50`), 0600
+    since 2026-12-04 (was 0644). The daily, unattended key.
+- fnox encrypts to both (`providers.age` recipients in
+  `~/.config/fnox/config.toml`); `fnox -P skogix reencrypt --force`
+  redid all 7 secrets and the `git-tokens.secret.env` file. The configs
+  as they were before are in `~/.local/state/fnox-backup-2026-12-04/`.
+- mise reads the laptop key as its identity (`age.identity_files`) and
+  encrypts history to both (`[history.encryption] recipients`,
+  `../mise/layout.md`).
 - From `~/.config/fnox`, fnox loads four configs: `fnox/fnox.toml`,
   `~/.config/fnox.toml`, `~/fnox.toml`, `fnox/config.toml` (`fnox
-  config-files`). `fnox check`: 7 secrets, healthy; `fnox scan`: no
-  plaintext.
+  config-files`). `fnox scan`: no plaintext.
+- Testing a key: `FNOX_AGE_KEY_FILE=<key> fnox get <NAME> | wc -c`
+  (nonzero = decrypts; a wrong key errors with `No matching keys`).
+  Checked 2026-12-04: master alone decrypts all 7 and the file (sha256
+  equal to the live file). `fnox check` is no test: it passes even with
+  a key that can't decrypt anything.
 
 ## Model
 
