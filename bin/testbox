@@ -1,0 +1,220 @@
+#!/usr/bin/env bash
+# testbox: run `mise bootstrap --adopt` in a throwaway Arch container, not on
+# this machine. Page: mise/testbox.md.
+#
+# Usage: bin/testbox [options] [-- <extra mise bootstrap args>]
+#
+#   --origin <url|path>  setup repo to adopt (default: skogai/.dotfiles on
+#                        GitHub). A local path tests a branch before it's
+#                        pushed. Cloned on the host, with the host's git
+#                        credentials; the box gets a read-only copy and no
+#                        credentials.
+#   --ref <branch>       branch to adopt (default: main)
+#   --env <name>         config environment, e.g. workstation or laptop
+#                        (-E <name> --save-env); default: none, shared only
+#   --skip <parts>       bootstrap parts to skip, "" for none (default: task, because
+#                        [tasks.bootstrap] runs Omarchy's own setup)
+#   --fast               also skip tools (the long part)
+#   --take-remote        pass --take-remote-all: the origin's version wins
+#                        over files the base image already has (.bashrc,
+#                        .bash_profile from /etc/skel). Without it the adopt
+#                        pauses on those, as a fresh machine would
+#   --age-key <file>     age identity mounted read-only for encrypted
+#                        history entries; default: none, so they must fail
+#                        closed
+#   --mise-version <v>   mise in the box (default: the host's `mise --version`)
+#   --base <image>       base image (default: docker.io/library/archlinux)
+#   --no-sync            don't run pacman in the build (base must have git, sudo)
+#   --no-systemd         PID 1 is `sleep infinity`, not systemd (hosts where
+#                        systemd won't boot in a container, e.g. cgroup v1);
+#                        services and systemd units can't be checked then
+#   --dry-run            mise bootstrap --dry-run
+#   --keep               leave the container running afterwards
+#   --shell              open a login shell in the box after the run (implies --keep)
+#   --rebuild            build the image without the cache
+#
+# Engine: podman, else docker; TESTBOX_ENGINE overrides. Extra engine flags
+# (a proxy, --network host): TESTBOX_BUILD_ARGS and TESTBOX_RUN_ARGS, split
+# on spaces.
+# Output: .skogai/logs/testbox-<time>.log (gitignored).
+# Exit: the bootstrap's exit status; 2 for usage errors and setup failures.
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+image=localhost/skogai-testbox
+origin=https://github.com/skogai/.dotfiles.git
+ref=main
+envname=""
+skip=task
+fast=0
+take=0
+age_key=""
+mise_version=""
+base=docker.io/library/archlinux:latest
+sync=1
+systemd=1
+dry=0
+keep=0
+shell=0
+rebuild=0
+extra=()
+
+die() { echo "testbox: $*" >&2; exit 2; }
+need_arg() { [[ $# -ge 2 && -n $2 ]] || die "$1 needs a value"; }
+
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --origin) need_arg "$@"; origin=$2; shift 2 ;;
+    --ref) need_arg "$@"; ref=$2; shift 2 ;;
+    --env) need_arg "$@"; envname=$2; shift 2 ;;
+    --skip) [[ $# -ge 2 ]] || die '--skip needs a value ("" for none)'; skip=$2; shift 2 ;;
+    --fast) fast=1; shift ;;
+    --take-remote) take=1; shift ;;
+    --age-key) need_arg "$@"; age_key=$2; shift 2 ;;
+    --mise-version) need_arg "$@"; mise_version=${2#v}; shift 2 ;;
+    --base) need_arg "$@"; base=$2; shift 2 ;;
+    --no-sync) sync=0; shift ;;
+    --no-systemd) systemd=0; shift ;;
+    --dry-run) dry=1; shift ;;
+    --keep) keep=1; shift ;;
+    --shell) shell=1; keep=1; shift ;;
+    --rebuild) rebuild=1; shift ;;
+    -h|--help) sed -n '2,/^set -euo/{/^set -euo/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;;
+    --) shift; extra=("$@"); break ;;
+    *) die "unknown option '$1' (try --help)" ;;
+  esac
+done
+
+engine=${TESTBOX_ENGINE:-}
+if [[ -z $engine ]]; then
+  if command -v podman >/dev/null; then engine=podman
+  elif command -v docker >/dev/null; then engine=docker
+  else die "neither podman nor docker found"; fi
+fi
+command -v "$engine" >/dev/null || die "engine '$engine' not found"
+
+if [[ -z $mise_version ]]; then
+  command -v mise >/dev/null || die "no mise on the host: pass --mise-version"
+  mise_version=$(mise --version | awk '{print $1}')
+fi
+[[ $mise_version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "bad mise version '$mise_version'"
+
+if [[ -n $age_key ]]; then
+  [[ -r $age_key ]] || die "age key '$age_key' not readable"
+  age_key=$(cd "$(dirname "$age_key")" && pwd)/$(basename "$age_key")
+fi
+
+parts=$skip
+[[ $fast == 1 ]] && parts=${parts:+$parts,}tools
+
+# The bootstrap command, built here so --dry-run of this script is testable.
+cmd=(mise bootstrap --adopt "file:///origin.git?ref=$ref" --yes)
+[[ $take == 1 ]] && cmd+=(--take-remote-all)
+[[ -n $envname ]] && cmd+=(-E "$envname" --save-env)
+[[ -n $parts ]] && cmd+=(--skip "$parts")
+[[ $dry == 1 ]] && cmd+=(--dry-run)
+cmd+=("${extra[@]}")
+
+stamp=$(date +%Y%m%d-%H%M%S)
+logdir="$repo/.skogai/logs"
+log="$logdir/testbox-$stamp.log"
+name="testbox-$stamp"
+
+# TESTBOX_PRINT=1: print the plan and stop (used by tests/testbox.test.sh).
+if [[ ${TESTBOX_PRINT:-0} == 1 ]]; then
+  printf 'engine %s\nimage %s\nbase %s\nsync %s\nsystemd %s\nmise %s\norigin %s\nage-key %s\nkeep %s\nshell %s\n' \
+    "$engine" "$image" "$base" "$sync" "$systemd" "$mise_version" "$origin" "${age_key:-none}" "$keep" "$shell"
+  printf 'run %s\n' "${cmd[*]}"
+  exit 0
+fi
+
+# The origin copy lives as long as the container: with --keep it stays in
+# .skogai/tmp/ (gitignored) until you remove both.
+tmp="$repo/.skogai/tmp/$name"
+mkdir -p "$logdir" "$tmp"
+# shellcheck disable=SC2329 # called by the EXIT trap
+cleanup() {
+  [[ $keep == 1 ]] && return
+  "$engine" rm -f "$name" >/dev/null 2>&1 || true
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+say() { echo "testbox: $*" | tee -a "$log"; }
+
+say "log $log"
+say "engine $engine, mise $mise_version, base $base"
+
+# 1. image
+build=(build -t "$image:$mise_version" -f "$repo/mise/testbox/Containerfile"
+  --build-arg "BASE=$base" --build-arg "SYNC=$sync" --build-arg "MISE_VERSION=$mise_version")
+[[ $rebuild == 1 ]] && build+=(--no-cache)
+read -ra more <<<"${TESTBOX_BUILD_ARGS:-}"
+build+=("${more[@]}")
+"$engine" "${build[@]}" "$repo/mise/testbox" >>"$log" 2>&1 || die "image build failed, see $log"
+
+# 2. origin: a bare copy the box mounts read-only
+git clone -q --bare --single-branch --branch "$ref" "$origin" "$tmp/origin.git" >>"$log" 2>&1 \
+  || die "can't clone $origin ($ref), see $log"
+# mise's adopt can't use a shallow copy: git rejects the fetch ("shallow roots
+# are not allowed to be updated") and mise reports "couldn't find remote ref
+# refs/remotes/origin/setup".
+[[ $(git -C "$tmp/origin.git" rev-parse --is-shallow-repository) == false ]] \
+  || die "$origin is a shallow clone; fetch its full history first (git fetch --unshallow)"
+say "origin $origin ($ref) at $(git -C "$tmp/origin.git" rev-parse --short "$ref")"
+
+# 3. boot: systemd as PID 1, unless --no-systemd
+run=(run -d --name "$name" --hostname testbox -v "$tmp/origin.git:/origin.git:ro")
+if [[ $systemd == 0 ]]; then
+  :
+elif [[ $engine == docker ]]; then
+  run+=(--privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /tmp)
+else
+  run+=(--systemd=always)
+fi
+if [[ -n $age_key ]]; then
+  run+=(-v "$age_key:/run/testbox/age.txt:ro" -e MISE_AGE_IDENTITY_FILES=/run/testbox/age.txt)
+fi
+read -ra more <<<"${TESTBOX_RUN_ARGS:-}"
+run+=("${more[@]}" "$image:$mise_version")
+[[ $systemd == 0 ]] && run+=(sleep infinity)
+"$engine" "${run[@]}" >>"$log" 2>&1 || die "container didn't start, see $log"
+
+state=""
+if [[ $systemd == 1 ]]; then
+  for _ in $(seq 60); do
+    state=$("$engine" exec "$name" systemctl is-system-running 2>/dev/null || true)
+    [[ $state == running || $state == degraded ]] && break
+    sleep 1
+  done
+  [[ $state == running || $state == degraded ]] \
+    || die "systemd didn't come up (state '${state:-none}'); --no-systemd skips it, --keep leaves the container to inspect"
+  say "systemd: $state"
+fi
+
+# 4. the adopt, as skogix in a login shell (so ~/.local/bin is on PATH)
+as_skogix() {
+  local env=()
+  [[ -n $age_key ]] && env=(-e MISE_AGE_IDENTITY_FILES=/run/testbox/age.txt)
+  "$engine" exec "${env[@]}" -u skogix -w /home/skogix "$name" bash -lc "$1"
+}
+quoted=$(printf '%q ' "${cmd[@]}")
+say "run $quoted"
+rc=0
+as_skogix "$quoted" 2>&1 | tee -a "$log" || rc=${PIPESTATUS[0]}
+say "bootstrap exit $rc"
+
+# 5. what the box looks like afterwards (read-only)
+for check in "mise --version" "mise dot status" "mise bootstrap status" "ls -la ~ ~/.config ~/.config/mise"; do
+  say "--- $check"
+  as_skogix "timeout 120 $check" >>"$log" 2>&1 || say "($check exited non-zero or timed out)"
+done
+say "after-run state is in $log"
+
+if [[ $shell == 1 ]]; then
+  say "shell in $name (exit to leave; the container stays, remove it with: $engine rm -f $name; rm -rf $tmp)"
+  "$engine" exec -it -u skogix -w /home/skogix "$name" bash -l || true
+elif [[ $keep == 1 ]]; then
+  say "kept $name: $engine exec -it -u skogix $name bash -l; remove with: $engine rm -f $name; rm -rf $tmp"
+fi
+exit "$rc"
