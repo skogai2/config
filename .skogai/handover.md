@@ -17,13 +17,13 @@
 - Later the same day: skogix cleaned `[env]` in `~/.config/mise/config.toml`:
   `_.file` git-tokens loader, `git-tokens.secret.env`, the Steam key and
   stale vars gone; saved as checkpoint 39, **not yet published**
-  (`mise dot sync` needs skogix). No plaintext secret in the new origin's
-  history (Steam is a fnox provider ref). The bare `atuin init bash` at the
+  (`mise dot sync` needs skogix). The bare `atuin init bash` at the
   end of `~/.bashrc` is removed: it re-bound ctrl-r and the up arrow.
-- Next: rotate both git tokens and the Steam key (leaked only on the old
-  origin and backups); archive `skogai2/.dotfiles`; declare the
-  remaining groups (git/core tools, agents, desktop, apps), then
-  `coverage` and `dot-capture` in `bin/health` pass again.
+- The old leaked keys and `skogai2/.dotfiles` are skogix's to handle,
+  explained once 2026-12-04: **closed, don't raise it again.**
+- Group 3 (git, gh, worktrunk) declared, checkpoint 41
+  (`mise/layout.md`). Next: agents, desktop, apps, then `coverage` and
+  `dot-capture` in `bin/health` pass again. Checkpoints 39-41 unpublished.
 
 ## where we are
 
@@ -40,7 +40,7 @@
 
 ## next
 
-- Forgejo (`~/.config/containers/systemd/forgejo/README.md`, 2026-11-28): running, public at `git.skogai.se`, tailnet :8445 web and :2222 ssh, nightly `forgejo dump`. `skogai/podman` leaked publicly ~12:20-17:05 (fixed; check that the cf OAuth login from `1f8da86` is revoked). Open, for skogix: agents out of the Owners team, the two git tokens out of plaintext `~/.config/mise/config.toml` (fnox, then rotate `claude`'s), pin `forgejo-mcp`.
+- Forgejo (`~/.config/containers/systemd/forgejo/README.md`, 2026-11-28): running, public at `git.skogai.se`, tailnet :8445 web and :2222 ssh, nightly `forgejo dump`. `skogai/podman` leaked publicly ~12:20-17:05 (fixed; check that the cf OAuth login from `1f8da86` is revoked). Open, for skogix: agents out of the Owners team, pin `forgejo-mcp`.
 - mise `podman = "latest"` installs only the remote client (6.2.1), which shadows pacman's `/usr/bin/podman` (6.1.4): `podman unshare` fails. Decide which owns `podman` (`mise/bootstrap.md`).
 - herdr-app (`agents/herdr-app.md`): mods and layouts inventoried with
   sources 2026-11-20; lazyvim reinstalled by hand 2026-11-21 after
@@ -71,21 +71,6 @@
 
 ## open for skogix
 
-- 2026-11-30: `STEAM_SKOGAI_API_KEY` set in plaintext in
-  `~/.config/mise/config.toml` (`mise set -g`, 07:15) and published to the
-  dotfiles origin 09:15. Same fix as the git tokens below: move it to
-  `git-tokens.secret.env` (or fnox), rotate the key at Steam, rewrite history.
 - 2026-11-30: herdr-nvim's `bin/` launcher gone (mod rewritten 09:11), so
   rerun its installer with `lazyvim` on screen (`agents/herdr-app.md` step 2).
   The lazyvim losses were Herdr's escape hatch; layout restored.
-- 2026-11-29: dotfiles publishing blocked since 11:01 (`dot-sync`):
-  `SKOGAI_GIT_TOKEN` + `SKOGAI_CLAUDE_GIT_TOKEN` were plaintext in
-  `mise/config.toml` and on the origin since 11-28 10:09. Now in
-  `~/.config/mise/git-tokens.secret.env` (0600, untracked). Left: (1) rotate
-  both in Forgejo and put the new values in that file; (2) pause the
-  watcher on the workstation; (3) re-run `git-filter-repo --replace-text`
-  on a mirror of the laptop store (tested: 0 hits, 2893 checkpoints kept),
-  swap it in, `git push --force-with-lease` to origin; (4) re-adopt on the
-  workstation (`mise bootstrap --adopt skogai2/.dotfiles --replace-history`).
-  Steps per mise's encryption.html "remove plaintext from history".
-- History rewrites for the leaked files (`mise/dotfiles.md`, open).
