@@ -88,6 +88,14 @@ Workstation backup before any of that touches it (2026-12-04):
 push it. Restore with `git clone <bundle> <dir>`. Not in it: the unsaved
 edits to `herdr-app/keys.json` and `omarchy/shell.json`.
 
+Origins (2026-12-04): the end goal is the empty private
+`skogai/.dotfiles`. The old `skogai2/.dotfiles` holds leaked secrets and
+gets archived once both machines are on the new one. The workstation was
+disconnected from it (`mise dot origin --remove`); its watcher still
+saves locally. The laptop connects to the new one with `mise dot origin
+set`, which pushes every checkpoint saved before connecting, so its
+history gets searched for secrets first.
+
 ## declared so far (laptop rebuild)
 
 ### 1. shell: shared, `config.toml` (2026-11-30, checkpoint 1)
