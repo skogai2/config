@@ -116,16 +116,18 @@ Every machine and container gets a shell, so all of it is shared.
 
 | entry | why |
 |---|---|
-| `~/.zshenv`, `~/.config/zsh/{.zshenv,.zshrc,CLAUDE.md,gen-completions}` | zsh (ZDOTDIR); tracked by file |
+| `~/.zshenv`, `~/.config/zsh` | zsh (ZDOTDIR); the whole folder, completions and `.zshrc.bck` included (skogix, 2026-12-04) |
 | `~/.bashrc`, `~/.bash_profile`, `~/.bash_logout`, `~/.profile` | bash and login shells |
 | `~/.config/fish/{config.fish,conf.d,functions}` | fish |
 | `~/.inputrc`, `~/.editorconfig`, `~/.XCompose` | readline, editors, compose keys |
-| `~/.config/starship.toml`, `~/.config/atuin` | prompt, shell history config |
+| `~/.config/atuin/config.toml` | shell history config; only this file (skogix, 2026-12-04) |
 
-Left out on purpose: `zsh/.zsh_history` (history, can hold secrets),
-`zsh/.zshrc.bck` (backup), `zsh/completions/` and
-`fish/completions/*.fish` (generated: `gen-completions`, tools'
-`completion` commands), `fish/fish_variables` (fish rewrites it).
+Left out on purpose: `zsh/.zsh_history` (shell history: 86 lines matched
+secret patterns on 2026-12-04; global `[history] exclude`),
+`zsh/.zcompdump` (generated, excluded), `fish/completions/*.fish`
+(generated), `fish/fish_variables` (fish rewrites it),
+`atuin/permissions.ai.toml`, `starship.toml` (not needed, skogix
+2026-12-04; dropped at checkpoint 8, earlier versions stay in history).
 
 ### found on the way
 
