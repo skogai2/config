@@ -98,6 +98,31 @@ saves locally. The laptop connects to the new one with `mise dot origin
 set`, which pushes every checkpoint saved before connecting, so its
 history gets searched for secrets first.
 
+Done 2026-12-04, first real save: the laptop is connected to
+`https://github.com/skogai/.dotfiles.git` on branch **`main`**, sync
+`manual` (`[history.origin]` in `config.local.toml`). The repo wasn't
+empty: `master` has one `init` commit with a README (unrelated history,
+which mise won't push over), so the history lives on `main` and `master`
+stays as it is. `origin set --branch main` refuses a branch that doesn't
+exist yet, so `main` was pushed once with plain git first (after a
+secrets scan of every commit), then connected (`29 identical, 0
+differing`). After that, `mise dot sync` publishes. Checked from a fresh
+bare clone: 19 checkpoints, the two encrypted files are
+`mise-encrypted-file-v1`, the demo value appears nowhere in plaintext.
+The workstation adopts with `--branch main`.
+
+`~/.config/mise/config.toml` and `config.laptop.toml` are tracked
+(checkpoint 19; `fnox scan` and a value check found no secrets): they're
+the setup itself (`[dotfiles]`, recipients, `[bootstrap]`), so a new
+machine needs them. mise stores the global config at `config/<file>` in
+the history, not under `home/`. Left for the file-by-file pass:
+`files/` and `config/files/` (two copies of `cloudflared.service`),
+`.skogai/config/mise.toml`.
+
+The master key `~/.ssh/skogix-age.txt` is backed up in skogix's password
+manager (2026-12-04): a new machine needs it, then `mise bootstrap
+--adopt`.
+
 Laptop history checked before it becomes the base (2026-12-04): 6
 checkpoints (the shell baseline 2026-11-30 21:14, then five `zsh/.zshrc`
 edits up to 2026-12-01 01:26), 17 entries / 21 files, one branch,
