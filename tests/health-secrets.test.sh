@@ -38,7 +38,7 @@ test_ok() {
   h=$(newhome)
   secrets "$h"
   expect "secrets: all ok, config not deployed" 0 \
-    "ok ssh-dir" "ok age-keys: 2 keys" "ok fnox-config: not deployed"
+    "ok ssh-dir" "ok age-keys: 2 keys" "ok fnox-config: not deployed" "ok plaintext-env"
   deploy "$h" 644 755
   secrets "$h"
   expect "secrets: deployed config ok" 0 "ok fnox-config"
@@ -77,8 +77,22 @@ test_fnox() {
     "FAIL fnox-config: $h/etc/skogai/fnox.toml is 644 $me; $h/etc/skogai is 755 $me, want 644/755 root"
 }
 
+test_plaintext() {
+  local h
+  h=$(newhome)
+  mkdir -p "$h/.config/mise"
+  echo 'TOKEN=plainvalue' >"$h/.config/mise/git-tokens.secret.env"
+  echo 'KEY=other' >"$h/.config/mise/ollama.secret.env"
+  touch "$h/.config/mise/config.toml"
+  secrets "$h"
+  expect "plaintext: leftover env files listed" 1 \
+    "FAIL plaintext-env: git-tokens.secret.env, ollama.secret.env in ~/.config/mise (see mise/secrets.md)"
+  refute "plaintext: values never printed" "plainvalue"
+}
+
 test_ok
 test_ssh
 test_fnox
+test_plaintext
 
 exit $failures

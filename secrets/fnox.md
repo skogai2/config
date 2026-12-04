@@ -22,9 +22,12 @@ What's really there, ahead of the plan below:
     since 2026-12-04 (was 0644). The daily, unattended key.
 - fnox encrypts to both (`providers.age` recipients). Since
   2026-12-04 (skogix's cleanup) fnox has one config,
-  `~/.config/fnox/config.toml`, with one secret (`SKOGIX_TEST_SECRET`)
-  and no profiles; it's tracked plain in the dotfiles history
-  (`../mise/layout.md`). The configs before the cleanup are in
+  `~/.config/fnox/config.toml`, and no profiles; it's tracked plain in
+  the dotfiles history (`../mise/layout.md`). As of the 18:00 checkpoint
+  it holds the real secrets (Steam, Ollama, LiteLLM keys), two test
+  secrets and the git-token file as a `[files]` entry; the list, and the
+  proposed `env = "exec"` / `if_missing = "error"` defaults, are in
+  `../mise/secrets.md`. The configs before the cleanup are in
   `~/.local/state/fnox-backup-2026-12-04/`.
 - mise reads the laptop key as its identity (`age.identity_files`) and
   encrypts history to both (`[history.encryption] recipients`).
@@ -118,8 +121,14 @@ tree, which agents can write.
   file is ignored by default.
 - Removing a recipient does not revoke access: the old ciphertext stays in
   git history. After a key leaks, rotate the secrets themselves.
-- `fnox.toml` starts with `if_missing = "error"`, so a failed decryption
-  fails the task instead of running it with empty values.
+- The fnox config starts with `if_missing = "error"`, so a failed decryption
+  fails the task instead of running it with empty values. (Not set yet in
+  `~/.config/fnox/config.toml`, 2026-12-04.)
+- A secret meant for commands, not shells, has `env = "exec"`: `fnox exec`
+  injects it, `fnox activate` and `fnox export` leave it out. It is not an
+  access boundary (`fnox get` still works); the key files are.
+- No plaintext copies: no `[files]` entry or `*.secret.env` for a value a
+  command takes from its env (`secrets/health` `plaintext-env`).
 - Agents get none of: sudo/`wheel`, skogix's sockets (ssh-agent, fnox
   daemon, podman), skogix's environment (`sudo -u` resets it; keep it so).
 
