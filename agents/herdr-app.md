@@ -115,10 +115,28 @@ lazyvim has to be installed and shown first.
   to tracked files (keys, settings) land in mise like hand edits.
 - Pre-install keys: `keys.json.before-customize-20261123`.
 
+### 6. mods `whistle` + `whistle-ui`: why: a vim-style keyboard mode for moving around the window (added 2026-12-05)
+- Source: https://github.com/Tuuxic/herdr-whistle, v2.0.0 (commit 00ca233).
+  Recipe: `RECIPE.md` in that repo (Install / Update / Uninstall sections;
+  don't re-add through AGENTS.md, that makes a renamed second copy).
+- Prompt: `Read ~/.config/herdr-app/AGENTS.md, then follow the Install section of https://github.com/Tuuxic/herdr-whistle/blob/main/RECIPE.md`
+- Reaches: runs `hc keys` (types the switch key through while inert),
+  writes its own `mod:whistle` section of `keys.json` and `whistle.json`
+  (settings only). No network.
+- Our keys: global `ctrl-space` → `whistle.switch-mode`, so the
+  `skogix-prefix` popup moved to global `ctrl-shift-space` (as in
+  `layout:lazyvim`). `alt-a`/`alt-s` jump to agents/spaces, `alt-,` opens
+  whistle's settings. Pre-whistle keys: `keys.json.before-whistle-20261205`.
+- Our layout changes: whistle runs only in a layout with its blocks
+  (`whistle-anchor` 0px, `whistle-bar` 22px, `whistle-corner` 0px). Added
+  to `omarchy` (end of `work`) and `pokedex` (Herdr auto-placed anchor and
+  bar at the root bottom; corner added after). Re-add after reinstalling
+  those layouts. Not integrated (no keynav clones).
+
 ### ours
 - `keys.json`: Herdr's defaults plus vim-style pane keys (`alt-hjkl` go,
   `alt-shift-hjkl` swap), `alt-[`/`alt-]` tabs, the herdr-nvim keys, the
-  `ctrl-space` prefix, and the layout sections above. Pre-prefix version:
+  `ctrl-shift-space` prefix (was `ctrl-space` until whistle, 2026-12-05), and the layout sections above. Pre-prefix version:
   `keys.json.before-prefix-20261115-150623`. Herdr no longer upgrades an
   edited keys file, so new default shortcuts must be added by hand.
 - `mods/skogix-prefix/`: the herdr TUI's `ctrl-space` prefix rebuilt as an
