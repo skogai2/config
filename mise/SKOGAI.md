@@ -21,7 +21,7 @@ replaces none of it.
 - coverage.md - every `~/.config` entry tracked or decided; checked by ../bin/check-coverage
 - coverage-triage.md - checklist of the undecided entries, in batches with proposals, to go through with skogix
 - dotfiles-prune.md - checklist of borderline tracked dotfiles to review (keep vs bloat, 2026-11-20 audit)
-- health - `doctor`, `bootstrap-plan`, `dot-capture`, `dot-sync`, `dot-modes`, `dot-links`, `coverage`. All checks: ../bin/health
+- health - `mise-binary`, `doctor`, `bootstrap-plan`, `dot-capture`, `dot-sync`, `dot-modes`, `dot-unsaved`, `dot-links`, `coverage`. All checks: ../bin/health
 - lock.md - lockfiles: no global one (why `mise lock --global` fails on Omarchy), project ones committed
 - secrets.md - how secret values reach mise (`[bootstrap.secrets]`, fnox); keys are in ../secrets/fnox.md
 
@@ -70,7 +70,33 @@ The global config and `files/` are versioned by the dotfile history; the
 `SKOGAI_CLAUDE_CODE_DOCS_DIR`. atuin dotfiles vars also set env vars and
 aliases (`../shell/atuin.md`); who owns what is walkthrough item 3.
 
-## two binaries (2026-11-20)
+## one binary: pacman's mise-bin (2026-12-06, #3)
+
+Decided (skogix, 2026-12-06): mise comes from pacman, as long as PATH is
+managed. `mise-bin` from Omarchy's `omarchy` repo (2026.12.3, built a day
+after the release; self-update disabled), declared in
+`config.workstation.toml` because that repo exists only on Omarchy
+machines. `~/.local/bin/mise` is deleted. The shared `config.toml` has no
+`"pacman:mise"` absent entry any more: `mise-bin` provides `mise`, so
+the entry would uninstall it (the docker trap, `bootstrap.md`).
+Update with `pacman -Syu`, never `mise self-update`.
+
+Why the 2026-11-11 decision flipped: pacman's copy no longer lags
+(`extra/mise` was 3 days behind, `omarchy/mise-bin` 1 day), Omarchy lists
+`mise-bin` in its base packages, and `omarchy-fish`/`omarchy-zsh` require
+`mise`. Two copies split by context: the desktop PATH has `~/.local/bin`
+before `/usr/bin`, Omarchy's SSH PATH has it after.
+
+"PATH is managed" means `mise-binary` in `health` passes: one `mise` on
+PATH, owned by a package, and every shim, command wrapper and
+`dev.mise.*` unit names it. After the switch: `mise reshim` repointed the
+shims, the `cargo` wrapper was relinked by hand, and the watcher unit's
+`ExecStart` edited by hand, because the watcher isn't declared in
+bootstrap any more (`layout.md`, found on the way). Not yet: the laptop
+(same steps), and `bin/testbox` still installs mise to `~/.local/bin`
+(plain Arch has no omarchy repo; `extra/mise` would do there).
+
+## two binaries (2026-11-20, superseded 2026-12-06)
 
 `~/.local/bin/mise` (current, the shims point at it) and pacman's
 `/usr/bin/mise` (2026.10.17, self-update disabled). Decided: the

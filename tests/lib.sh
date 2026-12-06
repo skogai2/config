@@ -69,7 +69,7 @@ toolbox() {
   if [[ ! -d $dir ]]; then
     mkdir -p "$dir"
     for t in bash env sed grep awk cat sort head tail tr cut wc timeout dirname \
-      basename find mktemp rm sleep printf stat cmp date id ls jq; do
+      basename find mktemp rm sleep printf stat cmp date id ls jq readlink; do
       ln -s "$(command -v "$t")" "$dir/$t"
     done
   fi

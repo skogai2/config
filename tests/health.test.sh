@@ -142,6 +142,7 @@ mise_case() {
 # mise_run <stub-dir>: run mise/health against the stub and its decisions file.
 mise_run() {
   run env STUB="$1" HOME="$1/home" COVERAGE_FILE="$1/coverage.md" \
+    XDG_CONFIG_HOME="$1/home/.config" MISE_DATA_DIR="$1/home/.local/share/mise" \
     PATH="$1/bin:$(toolbox)" "$repo/mise/health"
   mise_dir=$1
 }
