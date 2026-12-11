@@ -187,9 +187,25 @@ becoming the latest checkpoint and syncing to the other machine.
     origin). `pull` runs the publish check too but has no
     `--allow-plaintext-history` flag, and `sync --allow-plaintext-history`
     publishes nothing while the pull is stuck. The setting works for
-    both: `MISE_HISTORY_ALLOW_PLAINTEXT_HISTORY=1 mise dot pull`, then
-    the same with `sync`. It also bypasses the secret scan, so scan
-    `origin/setup..main` yourself first.
+    both (`MISE_HISTORY_ALLOW_PLAINTEXT_HISTORY=1`), but only per run,
+    and it also bypasses the secret scan.
+  - Dropping `encrypt` did not help: once a path has an encrypted
+    version anywhere in reachable history, every plaintext version
+    (old or new) fails the check, whatever the config says now. Fixed
+    for good by a rewrite (route C of mise's encryption.html; `mise dot
+    history purge` refuses published paths): watcher stopped, bundle
+    backup `~/.local/state/mise/backups/workstation-2026-12-11-pre-atuin-rewrite.bundle`,
+    `git-filter-repo` (via `uvx`) on a mirror removing every
+    `atuin/config.toml` version and setting its manifest `encrypt` to
+    false, `push --force-with-lease` (origin `7af339e` → `974277e`),
+    old store moved to `~/.local/state/mise/history.old-2026-12-11`,
+    `mise bootstrap --adopt https://github.com/skogai/.dotfiles --only
+    dotfiles --yes` (29 files, all byte-identical), watcher restarted.
+    A plain `mise dot sync` passes since. atuin is tracked plaintext.
+    Lesson: never toggle `encrypt` on a path that's already published.
+  - The laptop's store still has the old history (incl. encrypted atuin
+    versions): it must move `~/.local/state/mise/history` aside and
+    re-adopt, or its next sync fails or brings the old commits back.
   - The fnox "conflict" was re-encryption only: all values hash-equal.
   - In the history repo the origin branch shows as `origin/setup`; on
     GitHub it is `main`.
