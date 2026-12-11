@@ -170,6 +170,29 @@ becoming the latest checkpoint and syncing to the other machine.
   `server.env`, and herdr collie's `.env` were tracked in checkpoints
   808-811 and removed again in 825. Treat them as burned; only the history
   rewrite is open.
+- **2026-12-11 sync unstuck** (mise 2026.12.6, workstation, published
+  `392e23f`). Two separate blockers:
+  - The laptop's shared `config.toml` declared four
+    `~/.config/herdr-core/templates/*.md` entries as `= {}`. With no
+    `mode` that is a link entry needing a source under `~/.dotfiles/`,
+    which doesn't exist, so the whole incoming setup was "invalid" and
+    `--take-remote` couldn't apply. Fix: a three-way merge against the
+    fork point (`git merge-file`, base = `merge-base main origin/setup`
+    in the history repo; a two-way diff made local removals look like
+    remote additions), the entries set to `{ mode = "track" }`, then
+    `mise dot pull --keep-local ~/.config/mise/config.toml`. Backup:
+    `~/.local/state/mise/config.toml.pre-merge-2026-12-11`.
+  - `atuin/config.toml` became `encrypt = true` with plaintext versions
+    already in history (only a `key_path`, no secret; already on the
+    origin). `pull` runs the publish check too but has no
+    `--allow-plaintext-history` flag, and `sync --allow-plaintext-history`
+    publishes nothing while the pull is stuck. The setting works for
+    both: `MISE_HISTORY_ALLOW_PLAINTEXT_HISTORY=1 mise dot pull`, then
+    the same with `sync`. It also bypasses the secret scan, so scan
+    `origin/setup..main` yourself first.
+  - The fnox "conflict" was re-encryption only: all values hash-equal.
+  - In the history repo the origin branch shows as `origin/setup`; on
+    GitHub it is `main`.
 
 ## machine-specific files
 
