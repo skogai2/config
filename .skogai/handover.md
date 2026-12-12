@@ -1,4 +1,18 @@
-# handover (2026-12-04)
+# handover (2026-12-12)
+
+## real config setup: base in /etc, people on top (mise/homes/README.md)
+
+- Accepted by skogix, installed on the workstation 2026-12-12. skogix's own
+  mise, git and zsh files slimmed to what's theirs the same evening
+  (checkpoints 183-184, local only). Old ones:
+  `~/.local/state/mise/backups/slim-2026-12-12/`.
+- Open: `sudo mise/homes/install omarchy workstation` (package list moves
+  to `/etc/mise`; no package changes, checked with `--check`).
+- Don't `mise dot sync` until the laptop has the base, or it loses 15 tools.
+- Next: desktop files (nothing of hypr, omarchy, herdr, tmux or the
+  terminals is versioned since 2026-12-04), services, secrets, laptop, then
+  the other people and agents. Talk goes through the Plannotator Inbox
+  thread "Real config setup".
 
 ## step 1 of the mise layout rebuild: done (2026-12-04)
 

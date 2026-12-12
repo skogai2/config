@@ -82,5 +82,4 @@ dot, amy, goose and codex have accounts too (`nologin`), not declared yet.
 
 ## open
 
-- Moving what's shared out of skogix's own `~/.config/mise/config.toml`.
 - Desktop files, user services, secrets, agents' own keys.
