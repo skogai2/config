@@ -1,4 +1,6 @@
 # Only on machines whose /etc/mise/miserc.toml says env = ["workstation"].
+# Changing an existing user's primary group re-owns files, so each entry
+# states what the account already has.
 
 [env]
 SKOGAI_MACHINE = "workstation"
@@ -8,9 +10,9 @@ group = "skogai"
 groups = ["wheel"]
 shell = "/usr/bin/zsh"
 
+# No shell: that's aldervall's own choice (fish today).
 [bootstrap.users.aldervall]
 group = "skogai"
-shell = "/usr/bin/zsh"
 
 [bootstrap.users.claude]
 group = "skogai"

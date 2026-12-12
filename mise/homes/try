@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Prove the three-layer layout (mise/homes/README.md) in a throwaway
-# container: machine, base home, person. Needs podman; changes nothing here.
+# Prove the layers (mise/homes/README.md) in a throwaway container:
+# machine + base in /etc, person in ~/.config, repo on top.
+# Needs podman; changes nothing on this machine.
 # Usage: mise/homes/try [--keep]
+# shellcheck disable=SC2016 # the quoted code runs in the container
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 v=$(mise --version | awk '{print $1}')
 img=localhost/skogai-testbox:$v
 box=homes-try-$$
-[[ ${1:-} == --keep ]] || trap 'podman rm -f "$box" >/dev/null 2>&1' EXIT
+if [[ ${1:-} == --keep ]]; then echo "box $box"; else trap 'podman rm -f "$box" >/dev/null 2>&1' EXIT; fi
 podman image exists "$img" || podman build -q -t "$img" -f "$here/../testbox/Containerfile" \
   --build-arg SYNC=1 --build-arg "MISE_VERSION=$v" "$here/../testbox" >/dev/null
 podman run -d --name "$box" --systemd=always -v "$here:/src:ro" "$img" >/dev/null
@@ -17,22 +19,36 @@ fail=0
 check() { # name, expected, actual
   if [[ $3 == "$2" ]]; then echo "ok   $1"; else echo "FAIL $1: wanted '$2', got '$3'"; fail=1; fi
 }
+users=(skogix aldervall claude)
 
 root 'install -m755 /home/skogix/.local/bin/mise /usr/bin/mise; userdel -r skogix 2>/dev/null; mkdir -p /etc/mise; cp -r /src/machine/. /etc/mise/' >/dev/null
-root 'mise bootstrap --yes --skip dotfiles,tools && mise install --system' >/dev/null || { echo "FAIL machine step"; exit 1; }
-check "machine: accounts created" "skogix aldervall claude" "$(root 'for u in skogix aldervall claude; do id -un $u; done | xargs')"
-for u in skogix aldervall claude; do
-  root "install -d -o $u -g skogai /home/$u/.config /home/$u/.config/mise; install -o $u -g skogai -m644 /src/people/$u/config.toml /home/$u/.config/mise/"
-  [[ $u == skogix ]] && as skogix 'echo "export MINE=skogix" > ~/.zshenv.local'
-  check "$u: plain 'mise bootstrap' without root" 0 "$(as "$u" 'mise bootstrap --yes </dev/null >/dev/null 2>&1; echo $?')"
-  check "$u: has the base home" 1 "$(as "$u" 'zsh -c "echo \$SKOGAI_BASE_HOME"')"
-  check "$u: own identity" "$u" "$(as "$u" 'mise exec -- printenv SKOGAI_AGENT')"
+out=$(root 'mise bootstrap --yes --skip tools && mise install --system && mise reshim --system') || { echo "FAIL machine step"; tail -15 <<<"$out"; exit 1; }
+check "machine: second run has nothing to do" "0 create, 0 update" "$(root 'mise bootstrap plan' | grep -o '[0-9]* create, [0-9]* update')"
+for u in "${users[@]}"; do
+  root "install -d -o $u -g skogai /home/$u/.config && cp -r /src/people/$u/. /home/$u/.config/ && chown -R $u:skogai /home/$u/.config"
+  check "$u: 'mise bootstrap' without root" 0 "$(as "$u" 'mise bootstrap --yes </dev/null >/dev/null 2>&1; echo $?')"
+  check "$u: base git setting" histogram "$(as "$u" 'git config diff.algorithm')"
+  check "$u: interactive zsh starts clean, with tools" "$(printf 'ok\nripgrep 16.0.0')" "$(as "$u" 'zsh -ic "echo ok; rg --version | head -1 | cut -d\" \" -f1,2" 2>&1 | grep -v "job control\|^$"')"
+  check "$u: non-interactive login shell has tools" "ripgrep 16.0.0" "$(as "$u" 'bash -lc "rg --version" | head -1 | cut -d" " -f1,2')"
 done
-check "skogix: own file on top of the base" skogix "$(as skogix 'zsh -c "echo \$MINE"')"
-check "claude: own tool version" jq-1.7.1 "$(as claude 'mise exec -- jq --version')"
-check "aldervall: shared tool version" jq-1.8.1 "$(as aldervall 'mise exec -- jq --version')"
-check "claude can't read skogix's home" denied "$(as claude 'cat /home/skogix/.zshenv.local >/dev/null 2>&1 || echo denied')"
-check "claude can't change the base" denied "$(as claude '(echo x >> ~/.zshenv) 2>/dev/null || echo denied')"
-root 'echo "export NEWBASE=1" >> /etc/mise/home/.zshenv'
-check "a base change reaches every home" "1 1 1" "$(for u in skogix aldervall claude; do as $u 'zsh -c "echo \$NEWBASE"'; done | xargs)"
+
+echo "-- own files at their normal path, on top of the base"
+check "skogix: tracks them" 3 "$(as skogix 'mise dot paths 2>/dev/null | grep -c " track "')"
+check "skogix: own git value wins" main "$(as skogix 'git config init.defaultBranch')"
+check "aldervall: base git value" master "$(as aldervall 'git config init.defaultBranch')"
+check "skogix: own .zshrc" skogix "$(as skogix 'zsh -ic "echo \$MINE" 2>/dev/null')"
+check "claude: own env wins" vi "$(as claude 'mise exec -- printenv EDITOR')"
+check "aldervall: base env" nvim "$(as aldervall 'mise exec -- printenv EDITOR')"
+check "claude: own jq version" jq-1.7.1 "$(as claude 'mise exec -- jq --version')"
+check "aldervall: no git name, so no commit" "refused" "$(as aldervall 'git init -q r && cd r && git commit -qm x --allow-empty 2>/dev/null || echo refused')"
+
+echo "-- a repo on top of the person"
+as claude 'mkdir p && cd p && printf "[env]\nEDITOR = \"ed\"\n" > mise.toml && mise trust -q' >/dev/null
+check "claude in the repo: repo wins" ed "$(as claude 'cd p && mise exec -- printenv EDITOR')"
+
+echo "-- apart, and kept alike"
+check "claude can't read skogix's home" denied "$(as claude 'cat /home/skogix/.config/git/config >/dev/null 2>&1 || echo denied')"
+check "claude can't change the base" denied "$(as claude '(echo x >> /etc/gitconfig) 2>/dev/null || echo denied')"
+root 'sed -i "s/algorithm = histogram/algorithm = patience/" /etc/mise/files/gitconfig; mise bootstrap files apply --yes' >/dev/null
+check "a base change reaches every home" "patience patience patience" "$(for u in "${users[@]}"; do as "$u" 'git config diff.algorithm'; done | xargs)"
 exit $fail

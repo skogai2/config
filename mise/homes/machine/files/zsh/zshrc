@@ -1,0 +1,18 @@
+# Base for every interactive zsh. Yours: ~/.config/zsh/.zshrc, read after this.
+HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
+[[ -d ${HISTFILE:h} ]] || mkdir -p -m 700 "${HISTFILE:h}"
+HISTSIZE=100000
+SAVEHIST=100000
+setopt share_history hist_ignore_space hist_ignore_dups
+
+# A home without its own .zshrc is fine: no first-run wizard.
+zsh-newuser-install() { :; }
+
+eval "$(mise activate zsh)"
+
+# Running compinit yourself? Set skip_global_compinit=1 in your .zshenv.
+if [[ -z $skip_global_compinit ]]; then
+  autoload -Uz compinit
+  mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+  compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+fi

@@ -1,22 +1,43 @@
-# /etc/mise/config.toml: what every machine, and every home on it, gets.
-# Root-owned. No one's name, home path or key belongs in here (homes/README.md).
+# /etc/mise/config.toml: the base for every home on this machine, people and
+# agents. Root-owned. No one's name, home path or key belongs here.
+# Below it: ~/.config/mise/config.toml (person), then a repo's mise.toml.
 
+# Exact versions; installed once for everyone with `mise install --system`.
+# Want another version? Declare it in your own config.
 [tools]
-jq = "1.8.1"
-ripgrep = "15.1.0"
+age = "1.4.0"
+eza = "0.23.5"
+fd = "10.5.2"
+fnox = "1.52.0"
+fzf = "0.75.0"
+github-cli = "2.107.0"
+jq = "1.8.2"
+node = "26.15.0"
+python = "3.15.3"
+ripgrep = "16.0.0"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+uv = "0.13.14"
+worktrunk = "0.84.0"
+yq = "4.54.3"
 
 [env]
-EDITOR = "vi"
-SKOGAI_HOME = "{{ env.HOME }}/skogai"
+DO_NOT_TRACK = "1"
+EDITOR = "nvim"
+VISUAL = "nvim"
 
-# Admin only: ordinary users run `mise bootstrap --only dotfiles,tools`.
 [bootstrap.packages]
+"pacman:git" = "latest"
+"pacman:neovim" = "latest"
 "pacman:zsh" = "latest"
 
 [bootstrap.groups.skogai]
+system = true
 
-# Base home. `~` is whoever runs it. A person overrides a file by declaring
-# the same path in their own ~/.config/mise/config.toml.
-[dotfiles]
-"~/.zshenv" = { source = "home/.zshenv", mode = "symlink" }
-"~/.config/git/config" = { source = "home/.config/git/config", mode = "symlink" }
+# Each program's own system-wide file. The program reads it first and the
+# person's file (~/.config/...) on top, so homes stay ordinary homes.
+[bootstrap.files]
+"/etc/gitconfig" = { source = "files/gitconfig", owner = "root", group = "root", mode = "0644" }
+"/etc/profile.d/skogai.sh" = { source = "files/profile.sh", owner = "root", group = "root", mode = "0644" }
+"/etc/zsh/zshenv" = { source = "files/zsh/zshenv", owner = "root", group = "root", mode = "0644" }
+"/etc/zsh/zshrc" = { source = "files/zsh/zshrc", owner = "root", group = "root", mode = "0644" }

@@ -1,58 +1,75 @@
 ---
 permalink: config/mise/homes
-type: plan
+type: reference
 ---
 
 # homes: one machine, many homes
 
-Status: **proposed, proven in a container 2026-12-12** (`mise/homes/try`,
-mise 2026.12.6). Nothing here is installed on a real machine.
+Status: **layout accepted by skogix 2026-12-12, proven in a container
+(`mise/homes/try`, mise 2026.12.6), not installed on any machine.**
+Decision: `.skogai/knowledge/decisions/layer-base-in-etc-person-in-home.md`.
 
-Asked by skogix 2026-12-12: a real config setup for the workstation and the
-user machines, for "me, other people and agents", with "full userspace home
-folder setups -- including agents". A home is one user on one host
-(`skogai2/claude-home`, `AGENTS.md`).
+A home is one user on one host, human or agent (`skogai2/claude-home`,
+`AGENTS.md`). Every program reads its settings in this order, later on top:
 
-## the three layers
-
-| layer | lives in | changed by | holds |
+| layer | place | changed by | holds |
 |---|---|---|---|
-| machine | `/etc/mise/config.toml`, `config.<machine>.toml`, `miserc.toml` picks which | root | packages, accounts, system services |
-| base home | `/etc/mise/config.toml` (`[tools]`, `[env]`, `[dotfiles]`), sources in `/etc/mise/home/` | root | what every home gets; no one's name, path or key |
-| person | `~/.config/mise/config.toml` + that person's own repo | its owner | own files, tools, keys, identity |
+| machine + base | `/etc` | admin | packages, accounts, shared tools, base git and shell settings; no one's name, path or key |
+| person | `~/.config/...`, the normal path | its owner, in their own repo | own settings, tools, identity, keys |
+| repo | `mise.toml`, `.git/config`, `.skogai/` | the repo | what that project needs |
 
-mise reads `/etc/mise` for every user, below their own config, so `~` in a
-base `[dotfiles]` entry is the home of whoever runs it. Omarchy owns the
-directory and `conf.d/`; our files sit beside them.
+Nothing from the base is placed inside a home, so a person just creates and
+versions the ordinary file.
 
-## what was shown
+## files
 
-`mise/homes/try` checks all of it and needs only podman:
+- `machine/`: what becomes `/etc/mise`. `config.toml` is every machine,
+  `config.workstation.toml` only that one, picked by `miserc.toml`.
+- `machine/files/`: written by `[bootstrap.files]` to `/etc/gitconfig`,
+  `/etc/zsh/zshenv`, `/etc/zsh/zshrc`, `/etc/profile.d/skogai.sh`.
+- `people/`: example homes for the test only. Real ones live in their
+  owner's repo (`skogai/.dotfiles`, `skogai2/claude-home`).
+- `try`: the test. Needs only podman.
 
-- As root, one `mise bootstrap` creates the accounts, group and package.
-- Each user then runs a plain `mise bootstrap`, with no root, and gets the base home.
-- Tools installed with `mise install --system` are shared, not copied per
-  home. A person can still pin another version.
-- claude can't read skogix's home or change the base.
-- A change to the base reaches every home. Linked files change at once.
+## how each program combines the layers
 
-## rules that came out of it
+| program | base | person | together |
+|---|---|---|---|
+| mise | `/etc/mise/config.toml` | `~/.config/mise/config.toml` | per key, person wins |
+| git | `/etc/gitconfig` | `~/.config/git/config` | per key, person wins |
+| zsh | `/etc/zsh/zshenv`, `zshrc` | `~/.config/zsh/.zshenv`, `.zshrc` | both run, person last |
+| fish | nothing added: `mise-bin` already activates mise for everyone | `~/.config/fish` | both run |
+| readline | `/etc/inputrc` (Arch's) | `~/.inputrc` | person's replaces it |
+| atuin, starship | none | `~/.config/...` | person only |
 
-- **Two layers can't both declare the same file, if one tracks it.** A
-  `track` entry in a home doesn't replace the base's symlink entry:
-  bootstrap stops with `refusing to overwrite existing files`. So a base
-  file reads an add-on file that the person owns (`.zshenv` →
-  `.zshenv.local`, `git/config` → `git/local`), and the person tracks that.
-- A person can replace a base file with a `symlink` or `copy` entry of
-  their own for the same path. They then stop getting base changes to it.
-- If the machine is behind (a new package in `/etc/mise`), an ordinary
-  user's plain `mise bootstrap` fails asking for sudo. Admin applies the
-  machine first, or the user runs `--only dotfiles,tools`.
-- `env` in a user's own `miserc.local.toml` replaces the machine's list, so
-  homes shouldn't set it (from mise's docs, not tested).
+## gotchas
 
-## not tried yet
+- Don't put a base file into homes with `[dotfiles]`. A person's `track`
+  entry for the same path then stops bootstrap: `refusing to overwrite
+  existing files` (tried 2026-12-12, first version).
+- `track` in a home is fine with everything above.
+- Tools are installed once by the admin: `mise install --system`, then
+  `mise reshim --system`. A plain `mise bootstrap` in a home finds them.
+- If the machine is behind (a new package in `/etc/mise`), a user's plain
+  `mise bootstrap` fails asking for sudo. Apply the machine first.
+- `user.useConfigOnly` is on: with no name of its own a home can't commit,
+  rather than committing under a guessed name.
+- Changing an existing user's primary group re-owns their files. Check
+  `id <user>` before declaring one.
+- The base `.zshrc` runs `compinit`. A home that runs its own (oh-my-zsh)
+  sets `skip_global_compinit=1` in `~/.config/zsh/.zshenv`.
 
-- How `/etc/mise` gets its files from the repo (the test copies them).
-- Omarchy's desktop files, user services, secrets, and creating an agent's
-  own keys.
+## the workstation
+
+Read-only plan on 2026-12-12 (`MISE_SYSTEM_CONFIG_DIR=<repo>/mise/homes/machine
+mise -E workstation bootstrap plan`, with an empty `MISE_CONFIG_DIR`): 4 new
+files in `/etc`, 1 account updated (claude: shell bash to zsh, comment), 6
+unchanged, none removed. Shared tools aren't in that count.
+
+dot, amy, goose and codex have accounts too (`nologin`), not declared yet.
+
+## open
+
+- How `/etc/mise` gets its files from this repo (the test copies them).
+- Moving what's shared out of skogix's own `~/.config/mise/config.toml`.
+- Desktop files, user services, secrets, agents' own keys.

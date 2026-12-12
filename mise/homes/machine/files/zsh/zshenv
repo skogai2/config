@@ -1,0 +1,2 @@
+# Base for every zsh. Yours: ~/.config/zsh/{.zshenv,.zshrc}, read after this.
+export ZDOTDIR="${ZDOTDIR:-$HOME/.config/zsh}"

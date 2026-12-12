@@ -1,0 +1,7 @@
+# claude's own, on top of /etc/mise.
+[env]
+SKOGAI_AGENT = "claude"
+EDITOR = "vi"
+
+[tools]
+jq = "1.7.1"

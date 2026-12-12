@@ -1,0 +1,8 @@
+# skogix's own, on top of /etc/mise. Ordinary paths, versioned in place.
+[env]
+SKOGAI_AGENT = "skogix"
+
+[dotfiles]
+"~/.config/git/config" = { mode = "track" }
+"~/.config/mise/config.toml" = { mode = "track" }
+"~/.config/zsh" = { mode = "track" }
