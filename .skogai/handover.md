@@ -2,17 +2,25 @@
 
 ## real config setup: base in /etc, people on top (mise/homes/README.md)
 
-- Accepted by skogix, installed on the workstation 2026-12-12. skogix's own
-  mise, git and zsh files slimmed to what's theirs the same evening
-  (checkpoints 183-184, local only). Old ones:
+- Accepted by skogix, installed on the workstation 2026-12-12 with the
+  `omarchy` and `workstation` parts. skogix's own mise, git and zsh files
+  slimmed the same evening. Old ones:
   `~/.local/state/mise/backups/slim-2026-12-12/`.
-- Open: `sudo mise/homes/install omarchy workstation` (package list moves
-  to `/etc/mise`; no package changes, checked with `--check`).
-- Don't `mise dot sync` until the laptop has the base, or it loses 15 tools.
-- Next: desktop files (nothing of hypr, omarchy, herdr, tmux or the
-  terminals is versioned since 2026-12-04), services, secrets, laptop, then
-  the other people and agents. Talk goes through the Plannotator Inbox
-  thread "Real config setup".
+- Desktop, terminals and tools versioned again (checkpoints 190-191, 64
+  entries, 75 files): only files skogix made a choice in. Every other
+  `~/.config` entry decided in `mise/coverage.md`; `systemd` waits for the
+  services step. `omarchy/shell.json` is encrypted in history, it holds a
+  Termix key.
+- **The laptop needs the base before it runs `mise dot pull`**, or it loses
+  15 tools: skogix published the slim files at 18:57. Checkpoints after
+  188 aren't published.
+- Open for skogix: make a new Termix key (the old one is in plain text in
+  `omarchy/shell.json`, and since 2026-11-14 in the history of the private
+  `skogai2/.dotfiles`).
+- Next: services (own units in `systemd/user`), secrets, then the laptop and
+  the other people and agents. For a fresh machine, also list the Omarchy
+  plugins and themes that are git checkouts (`~/.config/omarchy/{plugins,themes}`).
+  Talk goes through the Plannotator Inbox thread "Real config setup".
 
 ## step 1 of the mise layout rebuild: done (2026-12-04)
 

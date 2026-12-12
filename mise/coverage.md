@@ -20,6 +20,21 @@ A name that is both tracked and decided is a `CONFLICT`: fix one side.
 every entry was decided), so a new app dir fails `bin/health` until it
 gets a row or a track entry. Only skogix's decisions go in the table.
 
+## what's worth tracking (skogix, 2026-12-12)
+
+Going back over the list from before 2026-12-04: track a file only when it
+is "actually worth saving", not "simply defaults without any real value".
+In practice, a file is tracked when skogix made a choice in it that a fresh
+install wouldn't have. Left out: stock files (compared with
+`/usr/share/omarchy/config` and `/etc/skel`), files an installer or app
+writes by itself, logins, window state, backups. Track files, not whole
+folders, so backups and caches don't ride along.
+
+`mise/layout-old-entries.toml` is the old list. Not in `~/.config` and left
+out too: `~/.claude/{plans,hooks,themes}`, fish completions, the bash
+completions folder (all generated), and `RULES-AND-TOOLS.md` (written by
+claude-mem).
+
 ## decisions
 
 | name | decision | why |
@@ -91,3 +106,70 @@ gets a row or a track entry. Only skogix's decisions go in the table.
 | git-town | owner | per-repo run state only (`<repo>/runlog.json`); git-town config lives in each repo's git config (2026-11-14) |
 | carapace | exclude | only an empty `overlays/`; track it once overlays are written (2026-11-14) |
 | LM Studio | exclude | for now | 
+| 1Password | owner | app database and login (2026-12-12) |
+| Antigravity | owner | Electron profile (2026-12-12) |
+| KDE | exclude | one empty key (2026-12-12) |
+| Omacom | exclude | window state only (2026-12-12) |
+| alacritty | exclude | only the font differs, set by `omarchy font set`; ghostty is the terminal in use (2026-12-12) |
+| amp | exclude | default settings written by the app (2026-12-12) |
+| anthropic | exclude | login ids (2026-12-12) |
+| autostart | exclude | written by each app's own "start at login" switch, rest is stock (2026-12-12) |
+| bash-screen | exclude | connection details its installer writes (2026-12-12) |
+| cactus | exclude | app state (2026-12-12) |
+| chrome-flags.conf | exclude | stock (2026-12-12) |
+| cliamp | exclude | defaults and play position (2026-12-12) |
+| crush | exclude | one hook the omapets plugin installs (2026-12-12) |
+| cursor | exclude | defaults (2026-12-12) |
+| devin | exclude | login and defaults (2026-12-12) |
+| disktree | exclude | one cached value (2026-12-12) |
+| ecc2 | exclude | defaults (2026-12-12) |
+| fcitx5 | exclude | stock, plus a keyboard profile it derives from Hyprland's (2026-12-12) |
+| folio | exclude | same bookmarks as gtk-3.0 (2026-12-12) |
+| foot | exclude | only the font differs, set by `omarchy font set` (2026-12-12) |
+| gcloud | owner | logins and caches (2026-12-12) |
+| gh | exclude | defaults; `hosts.yml` is a login (2026-12-12) |
+| gita | exclude | repo list it regenerates; mani has the catalog (2026-12-12) |
+| github-copilot | owner | login database (2026-12-12) |
+| goose | exclude | the stock extension list; hints are written by concord (2026-12-12) |
+| gptme | exclude | example config, plus logins (2026-12-12) |
+| gws | exclude | API cache (2026-12-12) |
+| hunk | exclude | window state (2026-12-12) |
+| hype | exclude | one empty key (2026-12-12) |
+| hyprland-mimeapps.list | exclude | stock (2026-12-12) |
+| hyprland-preview-share-picker | exclude | stock (2026-12-12) |
+| imv | exclude | key bindings from an older Omarchy default (2026-12-12) |
+| jellyfin-mpv-shim | exclude | defaults, plus a login (2026-12-12) |
+| lazydocker | exclude | empty (2026-12-12) |
+| lazygit | exclude | empty (2026-12-12) |
+| localsend-cli | exclude | all commented out, plus a private key (2026-12-12) |
+| muse | exclude | one MCP entry Plannotator adds (2026-12-12) |
+| nushell | exclude | one line rustup adds (2026-12-12) |
+| obsidian | owner | Electron profile; vaults have their own storage (2026-12-12) |
+| omafin | exclude | server address and login ids (2026-12-12) |
+| omakade | exclude | defaults plus a Steam id (2026-12-12) |
+| openknowledge | exclude | registry and telemetry it writes itself (2026-12-12) |
+| pitchfork | exclude | one namespace pointing at a checkout; projects have their own file (2026-12-12) |
+| rbw | exclude | login address, made by `rbw config` (2026-12-12) |
+| rtk | exclude | defaults (2026-12-12) |
+| rust-analyzer | exclude | one line `mbx` writes (2026-12-12) |
+| sandboxes | exclude | first-login state (2026-12-12) |
+| skillshare | exclude | synced skills; has its own sync (2026-12-12) |
+| starship.toml | exclude | stock (2026-12-12) |
+| superpowers | exclude | empty (2026-12-12) |
+| t3 | owner | app database (2026-12-12) |
+| t3code-backend-recovery | exclude | recovery state (2026-12-12) |
+| tcballard | exclude | window size and sort order (2026-12-12) |
+| teams-for-linux | owner | Electron profile (2026-12-12) |
+| termix | owner | Electron profile and login (2026-12-12) |
+| the-agentic-startup | exclude | installed by its plugin (2026-12-12) |
+| user-dirs.dirs | exclude | rewritten by xdg-user-dirs; every entry is just the home folder (2026-12-12) |
+| user-dirs.locale | exclude | written by xdg-user-dirs (2026-12-12) |
+| uwsm | exclude | one file the Bitwarden plugin installs (2026-12-12) |
+| vivaldi-snapshot | owner | browser profile (2026-12-12) |
+| vlc | exclude | one answered question, rest defaults (2026-12-12) |
+| voxtype | exclude | same as Omarchy's default (2026-12-12) |
+| wireplumber | exclude | stock (2026-12-12) |
+| xdg-desktop-portal | exclude | differs from stock only by a missing final newline (2026-12-12) |
+| xournalpp | exclude | defaults (2026-12-12) |
+| yai.json | exclude | an API key in plain text, rest defaults (2026-12-12) |
+| zen | owner | browser profile (2026-12-12) |
