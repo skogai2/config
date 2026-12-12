@@ -24,12 +24,13 @@ versions the ordinary file.
 ## files
 
 - `machine/`: what becomes `/etc/mise`. `config.toml` is every machine,
-  `config.workstation.toml` only that one, picked by `miserc.toml`.
+  `config.workstation.toml` only that one, picked by the `/etc/mise/miserc.toml` that `install` writes.
 - `machine/files/`: written by `[bootstrap.files]` to `/etc/gitconfig`,
   `/etc/zsh/zshenv`, `/etc/zsh/zshrc`, `/etc/profile.d/skogai.sh`.
 - `people/`: example homes for the test only. Real ones live in their
   owner's repo (`skogai/.dotfiles`, `skogai2/claude-home`).
-- `try`: the test. Needs only podman.
+- `install`: `sudo mise/homes/install workstation`; `--check` shows the plan only.
+- `try`: the test, through `install`. Needs only podman.
 
 ## how each program combines the layers
 
@@ -61,15 +62,17 @@ versions the ordinary file.
 
 ## the workstation
 
-Read-only plan on 2026-12-12 (`MISE_SYSTEM_CONFIG_DIR=<repo>/mise/homes/machine
-mise -E workstation bootstrap plan`, with an empty `MISE_CONFIG_DIR`): 4 new
-files in `/etc`, 1 account updated (claude: shell bash to zsh, comment), 6
-unchanged, none removed. Shared tools aren't in that count.
+`mise/homes/install --check workstation`, 2026-12-12: 4 new files in `/etc`,
+0 accounts or packages changed, none removed. `install` also writes
+`/etc/mise/{config,config.workstation,miserc}.toml` and `files/`, and puts
+the 15 shared tools in `/usr/local/share/mise`.
+
+Undo: delete those, the 4 files in `/etc`, and `/usr/local/share/mise`
+(absent before, checked 2026-12-12). No home is touched.
 
 dot, amy, goose and codex have accounts too (`nologin`), not declared yet.
 
 ## open
 
-- How `/etc/mise` gets its files from this repo (the test copies them).
 - Moving what's shared out of skogix's own `~/.config/mise/config.toml`.
 - Desktop files, user services, secrets, agents' own keys.

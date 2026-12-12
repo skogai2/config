@@ -16,5 +16,4 @@ group = "skogai"
 
 [bootstrap.users.claude]
 group = "skogai"
-shell = "/usr/bin/zsh"
-comment = "agent"
+shell = "/usr/bin/bash"

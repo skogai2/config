@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Install or update the machine + base layer from this checkout: copies
+# machine/ to /etc/mise, then applies it. Homes are not touched.
+# Usage: sudo mise/homes/install <machine>     e.g. workstation
+#        mise/homes/install --check <machine>  show the plan, change nothing
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)/machine
+check=0
+if [[ ${1:-} == --check ]]; then check=1; shift; fi
+machine=${1:-}
+[[ -n $machine && -f $here/config.$machine.toml ]] || { echo "install: need a machine with a config.<machine>.toml in $here" >&2; exit 2; }
+
+if [[ $check == 1 ]]; then
+  empty=$(mktemp -d); trap 'rmdir "$empty"' EXIT
+  cd /
+  MISE_SYSTEM_CONFIG_DIR=$here MISE_CONFIG_DIR=$empty MISE_TRUSTED_CONFIG_PATHS=$here MISE_ENV=$machine mise bootstrap plan
+  exit
+fi
+
+[[ $EUID == 0 ]] || { echo "install: run with sudo" >&2; exit 2; }
+export HOME=/root
+cd /
+# Only our own files: conf.d/ is Omarchy's.
+install -d -m 755 /etc/mise /etc/mise/files
+install -m 644 "$here/config.toml" "$here/config.$machine.toml" /etc/mise/
+printf 'env = ["%s"]\n' "$machine" > /etc/mise/miserc.toml
+cp -R --no-preserve=mode,ownership "$here/files/." /etc/mise/files/
+mise bootstrap --yes --skip tools
+mise install --system
+mise reshim --system
