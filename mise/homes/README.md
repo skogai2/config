@@ -6,7 +6,8 @@ type: reference
 # homes: one machine, many homes
 
 Status: **layout accepted by skogix 2026-12-12, proven in a container
-(`mise/homes/try`, mise 2026.12.6), not installed on any machine.**
+(`mise/homes/try`, mise 2026.12.6), installed on the workstation
+2026-12-12 18:42. Not on the laptop.**
 Decision: `.skogai/knowledge/decisions/layer-base-in-etc-person-in-home.md`.
 
 A home is one user on one host, human or agent (`skogai2/claude-home`,
@@ -24,12 +25,14 @@ versions the ordinary file.
 ## files
 
 - `machine/`: what becomes `/etc/mise`. `config.toml` is every machine,
-  `config.workstation.toml` only that one, picked by the `/etc/mise/miserc.toml` that `install` writes.
+  `config.omarchy.toml` the ones running Omarchy (packages),
+  `config.workstation.toml` only that one. `install` picks by writing
+  `/etc/mise/miserc.toml`.
 - `machine/files/`: written by `[bootstrap.files]` to `/etc/gitconfig`,
   `/etc/zsh/zshenv`, `/etc/zsh/zshrc`, `/etc/profile.d/skogai.sh`.
 - `people/`: example homes for the test only. Real ones live in their
   owner's repo (`skogai/.dotfiles`, `skogai2/claude-home`).
-- `install`: `sudo mise/homes/install workstation`; `--check` shows the plan only.
+- `install`: `sudo mise/homes/install omarchy workstation`; `--check` shows the plan only.
 - `try`: the test, through `install`. Needs only podman.
 
 ## how each program combines the layers
@@ -57,12 +60,17 @@ versions the ordinary file.
   rather than committing under a guessed name.
 - Changing an existing user's primary group re-owns their files. Check
   `id <user>` before declaring one.
-- The base `.zshrc` runs `compinit`. A home that runs its own (oh-my-zsh)
-  sets `skip_global_compinit=1` in `~/.config/zsh/.zshenv`.
+- The base `zshrc` runs `compinit`. A home that runs its own (oh-my-zsh)
+  sets `skip_global_compinit=1` in `~/.config/zsh/.zshenv`. Without it
+  skogix's new terminals went from 0.2 s to 1 s.
+- A `miserc.local.toml` in a home hides the machine's parts from that user:
+  its `env` replaces the one in `/etc/mise/miserc.toml`.
+- skogix's shared `config.toml` leans on the base once slimmed: install the
+  base on the laptop before `mise dot pull` there.
 
 ## the workstation
 
-`mise/homes/install --check workstation`, 2026-12-12: 4 new files in `/etc`,
+`mise/homes/install --check workstation`, before the install on 2026-12-12: 4 new files in `/etc`,
 0 accounts or packages changed, none removed. `install` also writes
 `/etc/mise/{config,config.workstation,miserc}.toml` and `files/`, and puts
 the 15 shared tools in `/usr/local/share/mise`.

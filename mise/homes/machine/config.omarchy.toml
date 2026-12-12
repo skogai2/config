@@ -1,0 +1,22 @@
+# Only on machines that run Omarchy: what differs from its stock packages.
+# Omarchy owns the rest. Why each one: mise/bootstrap.md, containers/podman.md.
+
+[bootstrap.packages]
+"pacman:fish" = "latest"
+"pacman:mise-bin" = "latest"
+"pacman:podman" = "latest"
+"pacman:podman-compose" = "latest"
+"pacman:podman-docker" = "latest"
+# Docker gave way to Podman. No "pacman:docker" or "pacman:mise" entry:
+# podman-docker and mise-bin provide those names and would be removed.
+"pacman:docker-buildx" = { state = "absent" }
+"pacman:docker-compose" = { state = "absent" }
+"pacman:ufw-docker" = { state = "absent" }
+# mise manages these instead.
+"pacman:fzf" = { state = "absent" }
+"pacman:herdr" = { state = "absent" }
+"pacman:lazygit" = { state = "absent" }
+"pacman:podlet" = { state = "absent" }
+"pacman:starship" = { state = "absent" }
+"pacman:termix-bin" = { state = "absent" }
+"pacman:zoxide" = { state = "absent" }

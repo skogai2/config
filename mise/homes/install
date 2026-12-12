@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # Install or update the machine + base layer from this checkout: copies
 # machine/ to /etc/mise, then applies it. Homes are not touched.
-# Usage: sudo mise/homes/install <machine>     e.g. workstation
-#        mise/homes/install --check <machine>  show the plan, change nothing
+# Usage: sudo mise/homes/install <part>...     e.g. omarchy workstation
+#        mise/homes/install --check <part>...  show the plan, change nothing
+# A part is a config.<part>.toml in machine/; a later one wins.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)/machine
 check=0
 if [[ ${1:-} == --check ]]; then check=1; shift; fi
-machine=${1:-}
-[[ -n $machine && -f $here/config.$machine.toml ]] || { echo "install: need a machine with a config.<machine>.toml in $here" >&2; exit 2; }
+[[ $# -gt 0 ]] || { echo "install: name the parts this machine has, e.g. omarchy workstation" >&2; exit 2; }
+for part in "$@"; do
+  [[ -f $here/config.$part.toml ]] || { echo "install: no $here/config.$part.toml" >&2; exit 2; }
+done
+envs=$(IFS=,; echo "$*")
 
 if [[ $check == 1 ]]; then
   empty=$(mktemp -d); trap 'rmdir "$empty"' EXIT
   cd /
-  MISE_SYSTEM_CONFIG_DIR=$here MISE_CONFIG_DIR=$empty MISE_TRUSTED_CONFIG_PATHS=$here MISE_ENV=$machine mise bootstrap plan
+  MISE_SYSTEM_CONFIG_DIR=$here MISE_CONFIG_DIR=$empty MISE_TRUSTED_CONFIG_PATHS=$here MISE_ENV=$envs mise bootstrap plan
   exit
 fi
 
@@ -22,8 +26,9 @@ export HOME=/root
 cd /
 # Only our own files: conf.d/ is Omarchy's.
 install -d -m 755 /etc/mise /etc/mise/files
-install -m 644 "$here/config.toml" "$here/config.$machine.toml" /etc/mise/
-printf 'env = ["%s"]\n' "$machine" > /etc/mise/miserc.toml
+install -m 644 "$here/config.toml" /etc/mise/
+for part in "$@"; do install -m 644 "$here/config.$part.toml" /etc/mise/; done
+printf 'env = ["%s"]\n' "${envs//,/\", \"}" > /etc/mise/miserc.toml
 cp -R --no-preserve=mode,ownership "$here/files/." /etc/mise/files/
 mise bootstrap --yes --skip tools
 mise install --system
