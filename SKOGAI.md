@@ -5,7 +5,7 @@ type: router
 
 <routes>
 
-- @.skogai/TODO.md
+- @~/skogai/.skogai/todo.list
 - @README.md - what this repo is, for any agent
 - PROJECT.md - project plan and status (read when planning)
 - mise/SKOGAI.md - mise: bootstrap, dotfiles (live or upstream in the origin), secrets. Read before changing any of them.
