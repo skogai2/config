@@ -1,0 +1,8 @@
+# ~skogix/.config/mise/config.toml: only what is skogix's own.
+[env]
+SKOGAI_AGENT = "skogix"
+EDITOR = "nvim"
+
+# Added on top of the base .zshenv, versioned in place.
+[dotfiles]
+"~/.zshenv.local" = { mode = "track" }

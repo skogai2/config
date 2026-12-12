@@ -1,0 +1,18 @@
+# Only on machines whose /etc/mise/miserc.toml says env = ["workstation"].
+
+[env]
+SKOGAI_MACHINE = "workstation"
+
+[bootstrap.users.skogix]
+group = "skogai"
+groups = ["wheel"]
+shell = "/usr/bin/zsh"
+
+[bootstrap.users.aldervall]
+group = "skogai"
+shell = "/usr/bin/zsh"
+
+[bootstrap.users.claude]
+group = "skogai"
+shell = "/usr/bin/zsh"
+comment = "agent"

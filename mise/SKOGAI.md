@@ -13,6 +13,7 @@ replaces none of it.
 
 - bootstrap.md - declared machine state: what's declared, per-part decisions, gotchas
 - layout.md - plan: shared `config.toml` + `config.<env>.toml` per environment (laptop, workstation, ...), laptop rebuilt from an empty `[dotfiles]`
+- homes/README.md - proposal: many homes on one machine (people and agents) in three layers, `/etc/mise` for machine and base home, `~/.config/mise` per person; `homes/try` proves it in a container
 - dotfiles.md - `~/.config` tracked in place: rules, excludes, watcher, history of fixes
 - testbox.md - throwaway Arch container for trying `mise bootstrap --adopt` before a real machine (`../bin/testbox`): options, what's in it, first results
 - adopt.md - how `mise dot` history becomes a bootstrapped machine (`--adopt`, step order, what gets saved, watcher timing), read from the mise source

@@ -1,0 +1,22 @@
+# /etc/mise/config.toml: what every machine, and every home on it, gets.
+# Root-owned. No one's name, home path or key belongs in here (homes/README.md).
+
+[tools]
+jq = "1.8.1"
+ripgrep = "15.1.0"
+
+[env]
+EDITOR = "vi"
+SKOGAI_HOME = "{{ env.HOME }}/skogai"
+
+# Admin only: ordinary users run `mise bootstrap --only dotfiles,tools`.
+[bootstrap.packages]
+"pacman:zsh" = "latest"
+
+[bootstrap.groups.skogai]
+
+# Base home. `~` is whoever runs it. A person overrides a file by declaring
+# the same path in their own ~/.config/mise/config.toml.
+[dotfiles]
+"~/.zshenv" = { source = "home/.zshenv", mode = "symlink" }
+"~/.config/git/config" = { source = "home/.config/git/config", mode = "symlink" }

@@ -1,0 +1,5 @@
+# base home; who you are goes in ~/.config/git/local
+[init]
+	defaultBranch = master
+[include]
+	path = local

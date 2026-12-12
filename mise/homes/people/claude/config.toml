@@ -1,0 +1,6 @@
+# ~claude/.config/mise/config.toml: only what is claude's own.
+[env]
+SKOGAI_AGENT = "claude"
+
+[tools]
+jq = "1.7.1"
