@@ -169,6 +169,15 @@ test_mise() {
     "FAIL bootstrap-plan: Plan: 1 create, 0 update, 12 unchanged, 0 remove, 0 unknown" \
     "FAIL dot-capture: automatic capture not running"
 
+  local dirty='unknown    repo:/home/x/Work      dirty (local changes)     https://example.com/x\n'
+  mise_case "settings\n" 0 "${dirty}Plan: 0 create, 0 update, 12 unchanged, 0 remove, 0 run, 1 unknown\n" 0 "$dot_ok" 0
+  expect "mise: a repo with uncommitted work is not drift" 0 \
+    "ok bootstrap-plan: Plan: 0 create, 0 update, 12 unchanged, 0 remove, 0 run, 1 unknown (1 repos with uncommitted work)"
+
+  mise_case "settings\n" 0 "${dirty}Plan: 0 create, 0 update, 12 unchanged, 0 remove, 0 run, 2 unknown\n" 0 "$dot_ok" 0
+  expect "mise: any other unknown is" 1 \
+    "FAIL bootstrap-plan: Plan: 0 create, 0 update, 12 unchanged, 0 remove, 0 run, 2 unknown"
+
   mise_case "settings\n" 0 "$plan_ok" 0 \
     "Repository\n  Branch: main\n  \xe2\x9c\x97 last error: cannot publish: line 2 of a.conf looks like a secret. Rotate it (failing since 17:27)\n\nAutomatic capture \xe2\x9c\x93\n  running (edits are saved).\n" 0
   expect "mise: sync error under Repository" 1 \

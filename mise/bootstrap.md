@@ -18,8 +18,8 @@ the `bootstrap` task run on every apply, so they must be safe to repeat.
 |---|---|
 | accounts | group `skogai` (system); skogix in it (`groups = ["skogai", "wheel"]`, fish) |
 | packages | `pacman:` podman, podman-docker, podman-compose, fish, zsh present; docker-compose, docker-buildx, ufw-docker absent; mise-owned tools absent (mise over pacman, 2026-11-20) |
-| services | `mise-history` (built-in `history-watch`, user); `cloudflared` commented out (2026-11-11: still running + enabled, just not declared) |
-| repos | `~/.config/skogai`, `~/codex`, `~/.config/nvim`, `~/.config/containers/systemd`, `~/skogai`, `~/skogix`, `~/Work` (all current, 2026-11-13); `~/.skogai` and `/skogai` commented out |
+| services | `mise-history` (built-in `history-watch`, user), in skogix's `config.toml` again since 2026-12-12 |
+| repos | shared: `~/.config/skogai`, `~/.config/nvim`, `~/skogai`, `~/Work`, `~/codex`, two Omarchy themes; workstation: `~/.config/containers/systemd` and 11 bar plugins (2026-12-12). A checkout with uncommitted work shows as `unknown`, and stops `apply` unless `--skip-dirty` |
 | shell | `mise_shell_activate = { fish = true }` |
 | tools | `[tools]`, run by `mise install` |
 | task | `[tasks.bootstrap]`: Omarchy's sshd/Tailscale flows, guarded |

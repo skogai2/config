@@ -173,3 +173,4 @@ claude-mem).
 | xournalpp | exclude | defaults (2026-12-12) |
 | yai.json | exclude | an API key in plain text, rest defaults (2026-12-12) |
 | zen | owner | browser profile (2026-12-12) |
+| systemd | owner | every unit in `user/` is written by its tool or linked from a repo; who owns which: `../machine/SKOGAI.md`, user units (2026-12-12) |

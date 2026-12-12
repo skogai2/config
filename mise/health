@@ -76,15 +76,20 @@ doctor() {
 }
 
 bootstrap_plan() {
-  local out rc=0 line
+  local out rc=0 line unknown dirty note=
   out=$(mise bootstrap plan 2>/dev/null) || rc=$?
   line=$(grep -m1 '^Plan: ' <<<"$out")
+  # A checkout with uncommitted work is "unknown" to mise: not drift.
+  unknown=$(sed -nE 's/.* ([0-9]+) unknown.*/\1/p' <<<"$line")
+  dirty=$(grep -cE '^unknown +repo:.* dirty \(local changes\)' <<<"$out")
   if [[ -z $line ]]; then
     report "FAIL bootstrap-plan: no Plan: line (exit $rc)"
-  elif grep -qE '(: |, )[1-9][0-9]* (create|update|remove|unknown)' <<<"$line"; then
+  elif grep -qE '(: |, )[1-9][0-9]* (create|update|remove)' <<<"$line" ||
+    ((${unknown:-0} != dirty)); then
     report "FAIL bootstrap-plan: $line"
   else
-    report "ok bootstrap-plan: $line"
+    ((dirty == 0)) || note=" ($dirty repos with uncommitted work)"
+    report "ok bootstrap-plan: $line$note"
   fi
 }
 

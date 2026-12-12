@@ -8,8 +8,7 @@
   `~/.local/state/mise/backups/slim-2026-12-12/`.
 - Desktop, terminals and tools versioned again (checkpoints 190-191, 64
   entries, 75 files): only files skogix made a choice in. Every other
-  `~/.config` entry decided in `mise/coverage.md`; `systemd` waits for the
-  services step. `omarchy/shell.json` is encrypted in history, it holds a
+  `~/.config` entry decided in `mise/coverage.md`. `omarchy/shell.json` is encrypted in history, it holds a
   Termix key.
 - **The laptop needs the base before it runs `mise dot pull`**, or it loses
   15 tools: skogix published the slim files at 18:57. Checkpoints after
@@ -20,9 +19,16 @@
 - Open for skogix: make a new Termix key (the old one is in plain text in
   `omarchy/shell.json`, and since 2026-11-14 in the history of the private
   `skogai2/.dotfiles`).
-- Next: services (own units in `systemd/user`), secrets, then the laptop and
-  the other people and agents. For a fresh machine, also list the Omarchy
-  plugins and themes that are git checkouts (`~/.config/omarchy/{plugins,themes}`).
+- Services done 2026-12-12: repos, bar plugins, history watcher and the
+  backup timers declared in skogix's mise files; who owns which unit:
+  `machine/SKOGAI.md`. `omarchy/shell.json` is tracked by the workstation
+  only, the laptop has other bar plugins.
+- `dot-sync` fails again because `atuin/config.toml` is plain text in history
+  mise expects encrypted. The same text was published 18:57 with
+  `--allow-plaintext-history`; the next sync needs that flag too.
+- Before the laptop pulls anything newer than checkpoint 188: compare the
+  shared desktop files (hypr, terminals) with the laptop's own first.
+- Next: secrets, then the other people and agents.
   Talk goes through the Plannotator Inbox thread "Real config setup".
 
 ## step 1 of the mise layout rebuild: done (2026-12-04)

@@ -42,6 +42,19 @@ units are linked by a `[tasks.bootstrap]` line rather than declared in
 `OnFailure=`. A unit-file test or `systemd-analyze verify` doesn't catch
 a PATH problem; a live run under the real unit (`systemd-run`) does.
 
+## user units (workstation, 2026-12-12)
+
+`~/.config/systemd/user` isn't tracked: nothing in it is only there.
+
+| unit | comes from | on a new machine |
+|---|---|---|
+| `skogai-health` | this repo, `units/` | `[tasks.bootstrap]` |
+| `pg-backup`, `romm-backup`, `backup-mirror`, `quadlet-health` | `skogai/podman`, `units/` | `[tasks.bootstrap]`, only where `SKOGAI_MACHINE` is `workstation` |
+| `dev.mise.mise-history` | mise | `[bootstrap.services]` |
+| `voxtype`, `pitchfork`, `antigravity-cli-daemon`, `plannotator-inbox`, `steer`, `steer-sync` | the tool's own setup | run that setup |
+| `captains-deck-web`, `dev.mise.gptme-server` | leftovers: disabled, their program is gone | nothing |
+| `collie`, `no-mistakes-daemon-*`, `t3code` | their tool; disabled | nothing |
+
 ## two copies of mise and atuin
 
 pacman installs `/usr/bin/mise` (mise-bin) and `/usr/bin/atuin` beside
