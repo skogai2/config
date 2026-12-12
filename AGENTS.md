@@ -12,7 +12,7 @@
 | knowledge about a tool: decisions, gotchas, state | the concern page for it (`<group>/<tool>.md`) |
 | a decision: what was chosen, why, what it costs | `.skogai/knowledge/decisions/<imperative-name>.md`, made with `skogai decisions new`, checked with `skogai decisions check` (module docs: `~/skogai/config/decisions/README.md`) |
 | project plan and status | `PROJECT.md` |
-| the short to-do list | `.skogai/TODO.md` |
+| the short to-do list | `~/skogai/.skogai/todo.list` |
 | session handoff: where we stopped, what's open | `.skogai/handover.md` (overwrite it; git keeps the old ones) |
 | how to work in this repo | this file |
 | runtime output (journal, logs, scratch) | `.skogai/{journal.md,logs/,tmp/}`, gitignored |
