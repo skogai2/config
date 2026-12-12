@@ -14,6 +14,9 @@
 - **The laptop needs the base before it runs `mise dot pull`**, or it loses
   15 tools: skogix published the slim files at 18:57. Checkpoints after
   188 aren't published.
+- The laptop is reached with `hc exec --on skogix-laptop ...`; its part
+  (`config.laptop.toml`) is checked there, waiting for skogix to run the
+  install with sudo. Steps after it: `mise/homes/README.md`, "the laptop".
 - Open for skogix: make a new Termix key (the old one is in plain text in
   `omarchy/shell.json`, and since 2026-11-14 in the history of the private
   `skogai2/.dotfiles`).

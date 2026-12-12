@@ -32,7 +32,8 @@ versions the ordinary file.
   `/etc/zsh/zshenv`, `/etc/zsh/zshrc`, `/etc/profile.d/skogai.sh`.
 - `people/`: example homes for the test only. Real ones live in their
   owner's repo (`skogai/.dotfiles`, `skogai2/claude-home`).
-- `install`: `sudo mise/homes/install omarchy workstation`; `--check` shows the plan only.
+- `install`: `sudo mise/homes/install omarchy workstation`; `--check` shows the plan only,
+  `--check --on skogix-laptop omarchy laptop` the plan for another machine, through `hc`.
 - `try`: the test, through `install`. Needs only podman.
 
 ## how each program combines the layers
@@ -78,7 +79,17 @@ the 15 shared tools in `/usr/local/share/mise`.
 Undo: delete those, the 4 files in `/etc`, and `/usr/local/share/mise`
 (absent before, checked 2026-12-12). No home is touched.
 
-dot, amy, goose and codex have accounts too (`nologin`), not declared yet.
+## the laptop
+
+Checked 2026-12-12 with `--check --on skogix-laptop omarchy laptop`: the same 4
+new files, nothing else changes. Not installed yet. Order there:
+
+1. `sudo ~/.config/skogai/mise/homes/install omarchy laptop`
+2. remove `~/.config/mise/miserc.local.toml` (its `env` hides the parts)
+3. `mise dot sync`, `mise dot pull`. Its `config.toml` has one line the
+   workstation's lacks (`PLANNOTATOR_SHARE_URL`): keep it.
+
+On the workstation, dot, amy, goose and codex have accounts too (`nologin`), not declared yet.
 
 ## open
 

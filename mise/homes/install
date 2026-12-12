@@ -3,11 +3,20 @@
 # machine/ to /etc/mise, then applies it. Homes are not touched.
 # Usage: sudo mise/homes/install <part>...     e.g. omarchy workstation
 #        mise/homes/install --check <part>...  show the plan, change nothing
+#        mise/homes/install --check --on <machine> <part>...  the same on
+#          another machine (`hc machine ls`), with this checkout's files
 # A part is a config.<part>.toml in machine/; a later one wins.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)/machine
 check=0
 if [[ ${1:-} == --check ]]; then check=1; shift; fi
+if [[ ${1:-} == --on ]]; then
+  [[ $check == 1 && $# -ge 3 ]] || { echo "install: --on goes with --check: install --check --on <machine> <part>..." >&2; exit 2; }
+  on=$2; shift 2
+  tar -C "$(dirname "$here")" -cf - install machine |
+    hc exec -i --on "$on" bash -c 'd=$(mktemp -d) && tar -xf - -C "$d" && PATH=/usr/bin:$PATH "$d/install" --check "$@"; r=$?; rm -rf "$d"; exit $r' check "$@"
+  exit
+fi
 [[ $# -gt 0 ]] || { echo "install: name the parts this machine has, e.g. omarchy workstation" >&2; exit 2; }
 for part in "$@"; do
   [[ -f $here/config.$part.toml ]] || { echo "install: no $here/config.$part.toml" >&2; exit 2; }
