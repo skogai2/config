@@ -65,12 +65,15 @@ stub() {
 
 # toolbox: a PATH dir with basic tools only (no mise, systemctl, atuin or herdr).
 toolbox() {
-  local dir=$work/toolbox t
+  local dir=$work/toolbox t p
   if [[ ! -d $dir ]]; then
     mkdir -p "$dir"
     for t in bash env sed grep awk cat sort head tail tr cut wc timeout dirname \
       basename find mktemp rm sleep printf stat cmp date id ls jq readlink; do
-      ln -s "$(command -v "$t")" "$dir/$t"
+      p=$(command -v "$t")
+      # a mise shim runs mise, which fails under a fixture HOME: link the tool
+      [[ $p == */mise/shims/* ]] && p=$(mise which "$t")
+      ln -s "$p" "$dir/$t"
     done
   fi
   echo "$dir"
