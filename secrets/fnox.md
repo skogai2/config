@@ -36,6 +36,23 @@ What's really there, ahead of the plan below:
   Checked 2026-12-04: master alone decrypts `SKOGIX_TEST_SECRET`. `fnox check` is no test: it passes even with
   a key that can't decrypt anything.
 
+## Plain files from `~/.ssh` (workstation, 2026-12-14)
+
+24 values copied from 13 plain files into `~/.config/fnox/config.toml`; every
+value read back the same, and both keys decrypt them. The plain files are
+still there until skogix says they can go.
+
+- `SKOGAI_SE_CLIENT_CERT`, `SKOGAI_SE_CLIENT_KEY`, `SKOGAI_GOOGLE_OAUTH_JSON`
+  are `as_file`: the command gets a path to a temporary 0600 file.
+- Renamed: Bitwarden's `client_id`/`client_secret` are `BW_CLIENTID` and
+  `BW_CLIENTSECRET` (what `bw login --apikey` reads); `SSO_CONNECTOR_BACKUP` is
+  `SKOGAI_CLOUDFLARE_SSO_CONNECTOR_BACKUP`.
+- Not copied: `BW_SESSION` (a session key, dead once the vault locks), and the
+  comment lines in `CLOUDFLARE_ACCOUNT_API_TOKEN.env` (an ssh public key and
+  curl examples).
+- `CLOUDFLARE_ACCOUNT_API_TOKEN` belongs to the account: check it at
+  `/accounts/<id>/tokens/verify`, `/user/tokens/verify` says no to it.
+
 ## Model
 
 - Secrets are stored with fnox, encrypted with age. `fnox.toml` holds only
@@ -122,9 +139,8 @@ tree, which agents can write.
 - Removing a recipient does not revoke access: the old ciphertext stays in
   git history. After a key leaks, rotate the secrets themselves.
 - The fnox config starts with `if_missing = "error"`, so a failed decryption
-  fails the task instead of running it with empty values. (Not set yet in
-  `~/.config/fnox/config.toml`, 2026-12-04.)
-- A secret meant for commands, not shells, has `env = "exec"`: `fnox exec`
+  fails the task instead of running it with empty values. (Set 2026-12-14.)
+- Secrets are for commands, not shells: `env = "exec"` for all (2026-12-14): `fnox exec`
   injects it, `fnox activate` and `fnox export` leave it out. It is not an
   access boundary (`fnox get` still works); the key files are.
 - No plaintext copies: no `[files]` entry or `*.secret.env` for a value a

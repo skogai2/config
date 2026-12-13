@@ -7,7 +7,7 @@ type: reference
 
 Status: **layout accepted by skogix 2026-12-12, proven in a container
 (`mise/homes/try`, mise 2026.12.6), installed on the workstation
-2026-12-12 18:42. Not on the laptop.**
+2026-12-12 18:42, and on the laptop 2026-12-14 (by skogix; not checked yet).**
 Decision: `.skogai/knowledge/decisions/layer-base-in-etc-person-in-home.md`.
 
 A home is one user on one host, human or agent (`skogai2/claude-home`,
@@ -82,7 +82,7 @@ Undo: delete those, the 4 files in `/etc`, and `/usr/local/share/mise`
 ## the laptop
 
 Checked 2026-12-12 with `--check --on skogix-laptop omarchy laptop`: the same 4
-new files, nothing else changes. Not installed yet. Order there:
+new files, nothing else changes. Step 1 done by skogix 2026-12-14 00:03. Order there:
 
 1. `sudo ~/.config/skogai/mise/homes/install omarchy laptop`
 2. remove `~/.config/mise/miserc.local.toml` (its `env` hides the parts)

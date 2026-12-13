@@ -9,7 +9,7 @@ The mise side of secrets. Keys, recipients and who can read what are in
 `../secrets/fnox.md` (fnox + age). Status (2026-12-04): no mise `[env]` holds a
 secret; real secrets sit in `~/.config/fnox/config.toml` (age), none rotated
 yet. The default path and the agent-shell question are proposed below
-(#12, #11), waiting on skogix.
+(#12 accepted 2026-12-14, #11 waiting on skogix).
 
 ## commands
 
@@ -84,9 +84,13 @@ Still outside fnox: the cloudflared token (`/etc/cloudflared/token`, root
 0600, hand-placed), gptme's `~/.config/gptme/server.env`, and the API
 tokens cleared out of atuin vars on 2026-09-30 (`../shell/atuin.md`).
 
-## proposed: default path for real secrets (#12)
+## default path for real secrets (#12, accepted 2026-12-14)
 
-Waiting on skogix. Proposal:
+skogix: "Everything in fnox, given only to the command that needs it".
+Set in `~/.config/fnox/config.toml` the same day; name what a command gets:
+`fnox exec --only SPOTIFY_CLIENT_ID -- <cmd>` (plain `fnox exec --` hands over
+all of them). The plain files from `~/.ssh` are copied in and compared
+(`../secrets/fnox.md`). What was agreed:
 
 1. **`fnox exec --` wrappers are the default** (a task's
    `run = "fnox exec -- <cmd>"`, or `fnox exec -- <cmd>` by hand). fnox's

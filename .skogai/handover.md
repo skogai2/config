@@ -1,4 +1,4 @@
-# handover (2026-12-12)
+# handover (2026-12-14)
 
 ## real config setup: base in /etc, people on top (mise/homes/README.md)
 
@@ -10,12 +10,11 @@
   entries, 75 files): only files skogix made a choice in. Every other
   `~/.config` entry decided in `mise/coverage.md`. `omarchy/shell.json` is encrypted in history, it holds a
   Termix key.
-- **The laptop needs the base before it runs `mise dot pull`**, or it loses
-  15 tools: skogix published the slim files at 18:57. Checkpoints after
-  188 aren't published.
-- The laptop is reached with `hc exec --on skogix-laptop ...`; its part
-  (`config.laptop.toml`) is checked there, waiting for skogix to run the
-  install with sudo. Steps after it: `mise/homes/README.md`, "the laptop".
+- Laptop: skogix installed the base 2026-12-14 00:03. Next is steps 2-3 in
+  `mise/homes/README.md`, "the laptop", through `hc exec --on skogix-laptop`.
+  It was offline then (last seen about 14 h earlier), so nothing is checked.
+- Secrets: skogix chose fnox, per command. The plain files in `~/.ssh` are
+  copied and compared (`secrets/fnox.md`); deleting them waits for skogix.
 - Open for skogix: make a new Termix key (the old one is in plain text in
   `omarchy/shell.json`, and since 2026-11-14 in the history of the private
   `skogai2/.dotfiles`).
@@ -23,12 +22,9 @@
   backup timers declared in skogix's mise files; who owns which unit:
   `machine/SKOGAI.md`. `omarchy/shell.json` is tracked by the workstation
   only, the laptop has other bar plugins.
-- `dot-sync` fails again because `atuin/config.toml` is plain text in history
-  mise expects encrypted. The same text was published 18:57 with
-  `--allow-plaintext-history`; the next sync needs that flag too.
 - Before the laptop pulls anything newer than checkpoint 188: compare the
   shared desktop files (hypr, terminals) with the laptop's own first.
-- Next: secrets, then the other people and agents.
+- Next: the other people and agents, each with their own key.
   Talk goes through the Plannotator Inbox thread "Real config setup".
 
 ## step 1 of the mise layout rebuild: done (2026-12-04)
