@@ -14,6 +14,7 @@ review: needed
 
 > Proposed: extracted on 2026-12-12 from `mise/SKOGAI.md:99-105`. Needs review before it's accepted.
 > The page marks this superseded on 2026-12-06 by `install-mise-from-pacman`. Not linked as `superseded_by` yet: both records are proposed, and the link is set with `skogai decisions supersede` once they're reviewed.
+> 2026-12-14: skogix chose this again (`mise/SKOGAI.md`, own mise first), but pacman's copy now stays for root and other accounts.
 
 ## Context
 

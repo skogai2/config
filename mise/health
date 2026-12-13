@@ -7,8 +7,8 @@
 # save, e.g. an Omarchy refresh), `dot-links`
 # (no tracked path is a symlink to nothing) and `coverage`
 # (every ~/.config entry tracked or decided, ../bin/check-coverage) and
-# `mise-binary` (one mise on PATH, owned by pacman, and every shim, command
-# wrapper and dev.mise.* unit points at it).
+# `mise-binary` (~/.local/bin/mise comes first on PATH, and every shim, command
+# wrapper and dev.mise.* unit points at it; pacman's copy may exist behind it).
 # Contract: bin/health.
 # Only problem lines and the Plan: summary are ever printed; never mise env.
 set -u
@@ -18,25 +18,31 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 # shellcheck source=bin/health-lib.sh
 source "$here/bin/health-lib.sh"
 
-# mise-binary: mise comes from pacman (mise-bin, #3 2026-12-06). Shims, the
-# command wrappers and the watcher unit name the binary by path, so a second
-# or deleted mise (the old ~/.local/bin one) breaks them silently: wrappers
-# ran a stale mise on 2026-11-20 (../mise/SKOGAI.md, two binaries).
+# mise-binary: skogix runs mise's own build in ~/.local/bin (2026-12-14); pacman's
+# mise-bin stays for root and the other accounts. Shims, the command wrappers
+# and the watcher unit name the binary by path, so one that points at the other
+# copy runs a different version silently: wrappers ran a stale mise on
+# 2026-11-20 (../mise/SKOGAI.md, two binaries).
 mise_binary() {
   local data=${MISE_DATA_DIR:-$HOME/.local/share/mise}
   local units=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
-  local real d r l t f exe owner="" bad=()
-  real=$(readlink -e "$(command -v mise)")
+  local own=$HOME/.local/bin/mise real first d r l t f exe seen=: bad=()
+  real=$(readlink -e "$own")
+  if [[ -z $real ]]; then
+    report "FAIL mise-binary: no $(tilde "$own")"
+    return
+  fi
+  first=$(readlink -e "$(command -v mise)")
+  [[ $first == "$real" ]] || bad+=("PATH finds $(tilde "$first") first")
   local IFS=:
   for d in $PATH; do
     [[ -n $d && -f $d/mise && -x $d/mise ]] || continue
     r=$(readlink -e "$d/mise")
-    [[ $r == "$real" ]] || bad+=("second mise $(tilde "$d/mise")")
+    [[ $r == "$real" || $seen == *":$r:"* ]] && continue
+    seen+="$r:"
+    pacman -Qqo "$r" >/dev/null 2>&1 || bad+=("extra mise $(tilde "$d/mise")")
   done
   unset IFS
-  if command -v pacman >/dev/null; then
-    owner=$(pacman -Qqo "$real" 2>/dev/null) || bad+=("$(tilde "$real") not owned by a package")
-  fi
   for l in "$data"/shims/* "$data"/command-wrappers/bin/*; do
     [[ -L $l ]] || continue
     t=$(readlink "$l")
@@ -52,7 +58,7 @@ mise_binary() {
   if ((${#bad[@]})); then
     report "FAIL mise-binary: $(join ', ' "${bad[@]}")"
   else
-    report "ok mise-binary: $(tilde "$real")${owner:+ ($owner)}"
+    report "ok mise-binary: $(tilde "$real")"
   fi
 }
 

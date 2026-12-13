@@ -14,6 +14,7 @@ review: needed
 
 > Proposed: extracted on 2026-12-12 from `mise/SKOGAI.md:73-97`. Needs review before it's accepted.
 > Would supersede `use-mise-from-local-bin` once both are reviewed.
+> 2026-12-14: skogix went back to `~/.local/bin/mise` (`mise/SKOGAI.md`, own mise first). Pacman's copy stays only for root and other accounts.
 
 ## Context
 

@@ -78,8 +78,8 @@ actively chooses or rejects.
 #### mise over pacman (skogix, 2026-11-11; done 2026-11-20)
 
 When mise manages a tool, the pacman copy goes, unless something needs
-it. (mise itself is the exception since 2026-12-06: pacman's `mise-bin`,
-`SKOGAI.md` one binary.) Removed and declared `absent`: `herdr`, `podlet`,
+it. (mise itself is the exception: pacman's `mise-bin` stays for root and
+other accounts, `SKOGAI.md` own mise first.) Removed and declared `absent`: `herdr`, `podlet`,
 `termix-bin`, `fzf`, `lazygit`, `ripgrep`, `starship`, `zoxide`.
 `atuin` was already gone. The session PATH puts mise's shims and
 installs before `/usr/bin` (`systemctl --user show-environment`), so

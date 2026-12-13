@@ -203,6 +203,12 @@ becoming the latest checkpoint and syncing to the other machine.
     dotfiles --yes` (29 files, all byte-identical), watcher restarted.
     A plain `mise dot sync` passes since. atuin is tracked plaintext.
     Lesson: never toggle `encrypt` on a path that's already published.
+    Repeated 2026-12-14 after `encrypt` was turned on again on 12-12 (origin
+    `0c82d61` → `843365d`): same filter, but the new commits were put in the
+    existing store (refs moved, `index/` and `sync.json` deleted; mise rebuilds
+    them), so no re-adopt was needed. Backups:
+    `backups/workstation-2026-12-14-pre-atuin-rewrite.bundle` (also in
+    `/mnt/sda2/backups`) and `history.old-2026-12-14`.
   - The laptop's store still has the old history (incl. encrypted atuin
     versions): it must move `~/.local/state/mise/history` aside and
     re-adopt, or its next sync fails or brings the old commits back.

@@ -130,7 +130,7 @@ exit "$(cat "$STUB/$sub.rc" 2>/dev/null || echo 0)"'
 # mise_case <doctor-out> <doctor-rc> <plan-out> <plan-rc> <dot-out> <dot-rc>
 mise_case() {
   local d=$work/mise-$RANDOM
-  mise_stub "$d/bin"
+  mise_stub "$d/home/.local/bin"
   mkdir -p "$d/home"
   printf '%b' "$1" >"$d/doctor.out"; echo "$2" >"$d/doctor.rc"
   printf '%b' "$3" >"$d/plan.out"; echo "$4" >"$d/plan.rc"
@@ -143,7 +143,7 @@ mise_case() {
 mise_run() {
   run env STUB="$1" HOME="$1/home" COVERAGE_FILE="$1/coverage.md" \
     XDG_CONFIG_HOME="$1/home/.config" MISE_DATA_DIR="$1/home/.local/share/mise" \
-    PATH="$1/bin:$(toolbox)" "$repo/mise/health"
+    PATH="$1/home/.local/bin:$(toolbox)" "$repo/mise/health"
   mise_dir=$1
 }
 

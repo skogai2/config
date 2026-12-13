@@ -38,7 +38,7 @@ test_sync() {
   expect "atuin: unparseable sync line" 1 "FAIL atuin-sync: no Last sync: line"
   # atuin doesn't zero-pad the hour: "0:15:46" between midnight and 10:00
   local early hours
-  early=$(date -d 'yesterday 00:15:46' '+%Y-%m-%d')
+  early=$(date -d '2 days ago 00:15:46' '+%Y-%m-%d')
   hours=$((($(date +%s) - $(date -d "$early 00:15:46" +%s)) / 3600))
   atuin_case "Last sync: $early 0:15:46.289958728 $(date -d "$early" +%:z):00" 0
   expect "atuin: unpadded hour parses" 1 "FAIL atuin-sync: last sync ${hours}h ago"

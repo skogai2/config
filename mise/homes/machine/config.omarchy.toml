@@ -3,6 +3,7 @@
 
 [bootstrap.packages]
 "pacman:fish" = "latest"
+# for root and homes without their own ~/.local/bin/mise (mise/SKOGAI.md)
 "pacman:mise-bin" = "latest"
 "pacman:podman" = "latest"
 "pacman:podman-compose" = "latest"

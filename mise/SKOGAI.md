@@ -71,7 +71,19 @@ The global config and `files/` are versioned by the dotfile history; the
 `SKOGAI_CLAUDE_CODE_DOCS_DIR`. atuin dotfiles vars also set env vars and
 aliases (`../shell/atuin.md`); who owns what is walkthrough item 3.
 
-## one binary: pacman's mise-bin (2026-12-06, #3)
+## own mise first (2026-12-14)
+
+Decided (skogix, 2026-12-14): skogix runs mise's own build in
+`~/.local/bin/mise`, updated with `mise self-update`. Pacman's `mise-bin`
+stays installed for root (`homes/install`) and the accounts that have no
+mise of their own, so it is still declared in
+`homes/machine/config.omarchy.toml`. `mise-binary` in `health` checks that
+the own one comes first on PATH and that every shim, command wrapper and
+`dev.mise.*` unit names it. `/etc/profile.d/skogai.sh` and `/etc/zsh/zshrc`
+(`homes/machine/files/`) put it first. A `reshim` run by the other copy
+points the shims back at that copy: run `~/.local/bin/mise reshim`.
+
+## one binary: pacman's mise-bin (2026-12-06, #3, superseded 2026-12-14)
 
 Decided (skogix, 2026-12-06): mise comes from pacman, as long as PATH is
 managed. `mise-bin` from Omarchy's `omarchy` repo (2026.12.3, built a day
