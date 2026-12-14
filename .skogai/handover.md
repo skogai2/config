@@ -40,9 +40,9 @@
   `src/skogcli/data/default_settings.json`, since `3794bea`) and a Tailscale
   OAuth secret (`skogai/podman`, `compose.yaml`). skogix skipped replacing them
   2026-12-14: don't ask again.
-- Waiting for skogix: `install` and `new` with sudo for dot, amy, goose and
-  codex (`mise/homes/README.md`). Then add each to `hc` like
-  `claude-workstation`, with `--install`.
+- dot, amy, goose and codex: ready and tested (`mise/homes/README.md`), but
+  skogix skipped it 2026-12-14: don't ask again. `config.agents.toml` keeps
+  their logins out of a plain install.
   Talk goes through the Plannotator Inbox thread "Real config setup".
 
 ## step 1 of the mise layout rebuild: done (2026-12-04)

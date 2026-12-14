@@ -22,8 +22,8 @@ check() { # name, expected, actual
 users=(skogix aldervall claude)
 
 root 'install -m755 /home/skogix/.local/bin/mise /usr/bin/mise; userdel -r skogix 2>/dev/null;' >/dev/null
-out=$(root '/src/install workstation') || { echo "FAIL machine step"; tail -15 <<<"$out"; exit 1; }
-check "machine: installs again cleanly" 0 "$(root '/src/install workstation >/dev/null 2>&1; echo $?')"
+out=$(root '/src/install workstation agents') || { echo "FAIL machine step"; tail -15 <<<"$out"; exit 1; }
+check "machine: installs again cleanly" 0 "$(root '/src/install workstation agents >/dev/null 2>&1; echo $?')"
 check "machine: second run has nothing to do" "0 create, 0 update" "$(root 'mise bootstrap plan' | grep -o '[0-9]* create, [0-9]* update')"
 for u in "${users[@]}"; do
   root "install -d -o $u -g skogai /home/$u/.config && cp -r /src/people/$u/. /home/$u/.config/ && chown -R $u:skogai /home/$u/.config"

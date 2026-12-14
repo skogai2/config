@@ -1,0 +1,19 @@
+# Only when named: `install omarchy workstation agents`. Skipped by skogix
+# 2026-12-14, so the accounts still have no login.
+# dot, amy, goose and codex: a shell so they can log in, nothing more. Their starting
+# files come from `mise/homes/new`.
+[bootstrap.users.dot]
+group = "skogai"
+shell = "/usr/bin/bash"
+
+[bootstrap.users.amy]
+group = "skogai"
+shell = "/usr/bin/bash"
+
+[bootstrap.users.goose]
+group = "skogai"
+shell = "/usr/bin/bash"
+
+[bootstrap.users.codex]
+group = "skogai"
+shell = "/usr/bin/bash"

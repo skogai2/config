@@ -26,7 +26,8 @@ versions the ordinary file.
 
 - `machine/`: what becomes `/etc/mise`. `config.toml` is every machine,
   `config.omarchy.toml` the ones running Omarchy (packages),
-  `config.workstation.toml` only that one. `install` picks by writing
+  `config.workstation.toml` only that one,
+  `config.agents.toml` logins for the other agents, when named. `install` picks by writing
   `/etc/mise/miserc.toml`.
 - `machine/files/`: written by `[bootstrap.files]` to `/etc/gitconfig`,
   `/etc/zsh/zshenv`, `/etc/zsh/zshrc`, `/etc/profile.d/skogai.sh`.
@@ -98,9 +99,10 @@ new files, nothing else changes. Step 1 done by skogix 2026-12-14 00:03. Order t
 3. `mise dot sync`, `mise dot pull`. Its `config.toml` has one line the
    workstation's lacks (`PLANNOTATOR_SHARE_URL`): keep it.
 
-On the workstation, dot, amy, goose and codex are declared with a bash login
-(2026-12-14), waiting for skogix to run `install` and `new`. aldervall's home
-needs nothing: the base works there, the rest is aldervall's own.
+dot, amy, goose and codex stay without a login (skogix skipped it, 2026-12-14).
+When wanted: `sudo mise/homes/install omarchy workstation agents`, then `new`.
+Their shells are in `config.agents.toml`, so a plain install leaves them alone.
+aldervall's home needs nothing: the base works there, the rest is their own.
 
 ## open
 
