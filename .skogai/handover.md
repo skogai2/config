@@ -34,7 +34,12 @@
   `~claude/.local/state/mise/backups/base-2026-12-14`.
 - The laptop waits: skogix skipped getting it online (2026-12-14). Don't ask
   again unless they bring it up.
-- Open for skogix: close `/home/skogix` (0755) to other accounts.
+- `/home/skogix` stays 0755; the sensitive files in it are closed
+  (`secrets/fnox.md`, 2026-12-14).
+- Open for skogix: revoke a Letta key (`sk-let-...`): in the public repo
+  `skogai/skogcli`, `src/skogcli/data/default_settings.json`, since `3794bea`
+  (2026-07-10). A Tailscale OAuth secret sits in `skogai/podman`'s
+  `compose.yaml` (private now, but that repo was public for hours 2026-11-28).
 - Next: aldervall, then dot, amy, goose and codex, the same way.
   Talk goes through the Plannotator Inbox thread "Real config setup".
 

@@ -60,9 +60,23 @@ kept for now (skogix, 2026-12-14): change a value in both places until they go.
   skogix's master key. Checked: both decrypt `CLAUDE_TEST_SECRET`, skogix's
   daily key (`~/.config/fnox/age.txt`) doesn't. No real secret in it yet.
   This replaces the shared `/etc/skogai/fnox.toml` plan below for claude.
-- Open: `/home/skogix` is 0755, so any account can read what isn't closed
-  further down (some `.env` and Cloudflare token files are open; `~/.ssh`, the
-  age keys and the backups aren't). This page assumes 0700.
+
+## What other accounts can read in `/home/skogix` (2026-12-14)
+
+skogix: keep the home open (0755), close only the sensitive files. 42 files
+and folders lost their group and other permissions that day: app logins
+(aider, gcloud, pangolin, opk, sunshine, moonlight, localsend), `~/.codex`,
+`~/codex`, `~/.letta`, `~/backups`, command logs, the container repo's `.git`
+and the files in it that hold tokens, and old archives in `~/.local/src` whose
+history has keys (`old-ssh`, `dot2`, `dot-files`, `srv`, ...). Undo, one
+`chmod` per line: `~/.local/state/mise/backups/home-modes-2026-12-14.sh`.
+
+- Found by listing what claude can read and searching it for key patterns.
+  Files over 2 MB, caches and packages weren't searched. It's a snapshot:
+  new files are 0644 unless the app closes them itself.
+- Only close a file a container mounts after checking who reads it there.
+- `hc exec` keeps the first 8 MB of output and says so only on stderr: have it
+  write a long list to a file.
 
 ## Model
 
@@ -123,7 +137,7 @@ Your private key protects who can *read*, not who *wrote*.
 
 Decided (2026-10-14): `/etc/skogai/fnox.toml`, root-owned, `0644`, dir
 `0755`, deployed by `[bootstrap.files]` from a source in
-`~/.config/mise/files/` (inside skogix's `0700` home), the same way the
+`~/.config/mise/files/` (skogix's home was `0700` then), the same way the
 cloudflared unit is handled. Changing it = edit the source, run
 `mise bootstrap`. fnox has no env var for the config path, so use
 `fnox -c /etc/skogai/fnox.toml` (or a wrapper/alias).
