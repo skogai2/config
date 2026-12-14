@@ -205,20 +205,21 @@ Herdr's shipped files excluded.
   Herdr's shipped mods were rewritten. Cause not found. Reinstalled by hand
   the same day: upstream layout, keys restored from before 2327
   (`keys.json.before-restore-20261121` kept), herdr-nvim installer rerun.
-  `agents/health` now checks this (`herdr-app-layout`).
+  `agents/health` checked this (`herdr-app-layout`) until 2026-12-14, when
+  skogix dropped the check: lazyvim is no longer kept complete.
 - 2026-11-22: a session on another machine (not the workstation) found
   `~/.local/share/herdr-nvim/` and lazyvim's agenttrail block gone, with
   files back at older dates (cause not found, same kind of loss as 2327).
   The workstation was intact. `herdr-app check` passes without the runtime,
-  so `herdr-app-layout` now also checks the agenttrail block and that the
-  launcher's `exec` target in `mods/herdr-nvim/bin/herdr-nvim` exists.
+  so check the agenttrail block and the launcher's `exec` target in
+  `mods/herdr-nvim/bin/herdr-nvim` by hand.
 - **The lazyvim losses were Herdr's escape hatch** (found 2026-11-30).
   `ctrl-alt-shift-escape` moves the shown layout and `keys.json` aside as
   `*.reset-<epoch>` and switches to `main`. `lazyvim.json.reset-1795244441`
   = 2026-11-21 08:00:41 (checkpoint 2327 above), `.reset-1795448482` =
   2026-11-23 16:41:22 (the health check failed from 11-24). Restore:
-  `cp layouts/lazyvim.json.reset-<newest> layouts/lazyvim.json`;
-  `herdr-app-layout` prints that command. Restored 2026-11-30 from the
+  `cp layouts/lazyvim.json.reset-<newest> layouts/lazyvim.json`.
+  Restored 2026-11-30 from the
   11-23 copy (toast, agenttrail and herdr-nvim patch intact).
 - Checkpoint 3020 (2026-11-29 11:23, `mise dot apply` merging origin) lists
   lazyvim, World-of-Codecraft, agenttrail etc. as `D`. That's them leaving

@@ -174,3 +174,8 @@ claude-mem).
 | yai.json | exclude | an API key in plain text, rest defaults (2026-12-12) |
 | zen | owner | browser profile (2026-12-12) |
 | systemd | owner | every unit in `user/` is written by its tool or linked from a repo; who owns which: `../machine/SKOGAI.md`, user units (2026-12-12) |
+| Trae | exclude | only an Agent Hub connection, written by its installer (2026-12-14) |
+| Trae CN | exclude | same as Trae (2026-12-14) |
+| kilo | exclude | only an Agent Hub connection, written by its installer (2026-12-14) |
+| op | owner | empty; the 1Password CLI's folder (2026-12-14) |
+| skills-manager | owner | the app's own small settings and lock file (2026-12-14) |
