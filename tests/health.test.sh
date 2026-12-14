@@ -263,6 +263,10 @@ test_machine() {
   stub "$d/two" systemctl '
 echo "foo.service loaded failed failed Foo thing"
 echo "bar.timer   loaded failed failed Bar"'
+  stub "$d/loop" systemctl '
+[[ $* == *auto-restart* ]] || exit 0
+echo "rex.service loaded activating auto-restart Rex Personal Server"
+echo "foo.service loaded failed     failed       Foo thing"'
   stub "$d/err" systemctl 'echo "Failed to connect to bus"; exit 1'
   run env PATH="$d/none:$(toolbox)" "$repo/machine/health"
   expect "machine: no failed units" 0 "ok failed-units"
@@ -272,6 +276,8 @@ echo "bar.timer   loaded failed failed Bar"'
   expect "machine: ignored unit left out of the failure" 1 "FAIL failed-units: bar.timer"
   run env PATH="$d/two:$(toolbox)" FAILED_UNITS_IGNORE="bar.timer foo.service" "$repo/machine/health"
   expect "machine: only ignored units fail" 0 "ok failed-units: ignored foo.service, bar.timer"
+  run env PATH="$d/loop:$(toolbox)" "$repo/machine/health"
+  expect "machine: restart loop listed" 1 "FAIL failed-units: rex.service (restarting), foo.service"
   run env PATH="$d/err:$(toolbox)" "$repo/machine/health"
   expect "machine: systemctl error" 1 "FAIL failed-units: systemctl exited 1"
   run env PATH="$(toolbox)" "$repo/machine/health"

@@ -10,7 +10,7 @@ Machine-wide state that no other concern owns. Declared machine state
 
 <routes>
 
-- health - `failed-units`: failed systemd user units. Run all checks with ../bin/health
+- health - `failed-units`: systemd user units that failed or keep restarting. Run all checks with ../bin/health
 - units/skogai-health.timer - runs ../bin/health daily at midnight local time; `skogai-health-notify` sends a critical desktop notification when it fails
 
 </routes>

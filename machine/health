@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Health check for the machine: `failed-units`, the failed systemd user units.
+# Health check for the machine: `failed-units`, the systemd user units that
+# failed or sit in a restart loop (systemd calls those activating, not failed).
 # Contract: bin/health. FAILED_UNITS_IGNORE: space-separated units that notify
 # on their own (skogai-health.service sets it), reported but not failed.
 set -u
@@ -10,18 +11,19 @@ if ! command -v systemctl >/dev/null; then
 fi
 
 rc=0
-out=$(systemctl --user --failed --no-legend --plain 2>/dev/null) || rc=$?
+out=$(systemctl --user list-units --state=failed,auto-restart --no-legend --plain 2>/dev/null) || rc=$?
 if ((rc != 0)); then
   echo "FAIL failed-units: systemctl exited $rc"
   exit 1
 fi
 units="" ignored=""
-while read -r unit _; do
+while read -r unit _ _ sub _; do
   [[ -n $unit ]] || continue
   if [[ " ${FAILED_UNITS_IGNORE:-} " == *" $unit "* ]]; then
     ignored+=${ignored:+, }$unit
   else
     units+=${units:+, }$unit
+    [[ $sub == auto-restart* ]] && units+=" (restarting)"
   fi
 done <<<"$out"
 if [[ -n $units ]]; then
