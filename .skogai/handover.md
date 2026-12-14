@@ -26,13 +26,16 @@
   only, the laptop has other bar plugins.
 - Before the laptop pulls anything newer than checkpoint 188: compare the
   shared desktop files (hypr, terminals) with the laptop's own first.
-- Next: the other people and agents, each with their own key. claude first;
-  looked at 2026-12-14 (read-only, `secrets/fnox.md` "Test access"), nothing
-  changed: the home already fits the layers (own mise config from
-  `skogai2/claude-home`, git identity, machine age key, linger task, `hc`).
-  Left there: drop the 6 tools the base has (its older fnox 1.48, gh, shellcheck
-  etc. hide the base's), a fnox config of its own (none yet), one unpushed
-  commit (`8900b08`; the repo is public), and adding it as an `hc` machine.
+- claude's home done 2026-12-14: the base's tools instead of its own six, own
+  fnox file (`secrets/fnox.md`), and `hc exec --on claude-workstation ...`
+  (added with `--via ssh -i ~/.ssh/claude-test claude@localhost`; that key only
+  works from this machine). Two commits in `skogai2/claude-home` (public) not
+  pushed: `8900b08`, `61fd83c`; skogix decides. Old config:
+  `~claude/.local/state/mise/backups/base-2026-12-14`.
+- The laptop waits: skogix skipped getting it online (2026-12-14). Don't ask
+  again unless they bring it up.
+- Open for skogix: close `/home/skogix` (0755) to other accounts.
+- Next: aldervall, then dot, amy, goose and codex, the same way.
   Talk goes through the Plannotator Inbox thread "Real config setup".
 
 ## step 1 of the mise layout rebuild: done (2026-12-04)

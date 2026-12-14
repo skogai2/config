@@ -53,6 +53,17 @@ kept for now (skogix, 2026-12-14): change a value in both places until they go.
 - `CLOUDFLARE_ACCOUNT_API_TOKEN` belongs to the account: check it at
   `/accounts/<id>/tokens/verify`, `/user/tokens/verify` says no to it.
 
+## claude (workstation, 2026-12-14)
+
+- Own file `~/.config/fnox/config.toml`, a link into claude's mise repo
+  (`dotfiles/fnox/`), with `env = "exec"`. Recipients: claude's machine key and
+  skogix's master key. Checked: both decrypt `CLAUDE_TEST_SECRET`, skogix's
+  daily key (`~/.config/fnox/age.txt`) doesn't. No real secret in it yet.
+  This replaces the shared `/etc/skogai/fnox.toml` plan below for claude.
+- Open: `/home/skogix` is 0755, so any account can read what isn't closed
+  further down (some `.env` and Cloudflare token files are open; `~/.ssh`, the
+  age keys and the backups aren't). This page assumes 0700.
+
 ## Model
 
 - Secrets are stored with fnox, encrypted with age. `fnox.toml` holds only
