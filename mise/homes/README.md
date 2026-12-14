@@ -34,6 +34,10 @@ versions the ordinary file.
   owner's repo (`skogai/.dotfiles`, `skogai2/claude-home`).
 - `install`: `sudo mise/homes/install omarchy workstation`; `--check` shows the plan only,
   `--check --on skogix-laptop omarchy laptop` the plan for another machine, through `hc`.
+- `new`: `sudo mise/homes/new --key <file.pub> <user>...` gives an account its
+  starting files: mise, git name, age key, fnox, ssh from this machine only.
+  Adds what's missing, never overwrites; runs as the user inside the home.
+  Declare the account with a login shell and run `install` first.
 - `try`: the test, through `install`. Needs only podman.
 
 ## how each program combines the layers
@@ -69,6 +73,11 @@ versions the ordinary file.
 - skogix's shared `config.toml` leans on the base once slimmed: install the
   base on the laptop before `mise dot pull` there.
 
+- `age-keygen` (1.4) makes post-quantum keys by default, and age refuses to mix
+  those with classic ones: "Cannot encrypt to a recipient with labels". Use
+  `-pq=false` (`new` does; claude's own bootstrap task doesn't, which matters
+  only where it has to make a new key).
+
 ## the workstation
 
 `mise/homes/install --check workstation`, before the install on 2026-12-12: 4 new files in `/etc`,
@@ -89,7 +98,9 @@ new files, nothing else changes. Step 1 done by skogix 2026-12-14 00:03. Order t
 3. `mise dot sync`, `mise dot pull`. Its `config.toml` has one line the
    workstation's lacks (`PLANNOTATOR_SHARE_URL`): keep it.
 
-On the workstation, dot, amy, goose and codex have accounts too (`nologin`), not declared yet.
+On the workstation, dot, amy, goose and codex are declared with a bash login
+(2026-12-14), waiting for skogix to run `install` and `new`. aldervall's home
+needs nothing: the base works there, the rest is aldervall's own.
 
 ## open
 

@@ -17,3 +17,21 @@ group = "skogai"
 [bootstrap.users.claude]
 group = "skogai"
 shell = "/usr/bin/bash"
+
+# The other agents: a shell so they can log in, nothing more. Their starting
+# files come from `mise/homes/new`.
+[bootstrap.users.dot]
+group = "skogai"
+shell = "/usr/bin/bash"
+
+[bootstrap.users.amy]
+group = "skogai"
+shell = "/usr/bin/bash"
+
+[bootstrap.users.goose]
+group = "skogai"
+shell = "/usr/bin/bash"
+
+[bootstrap.users.codex]
+group = "skogai"
+shell = "/usr/bin/bash"

@@ -47,6 +47,17 @@ echo "-- a repo on top of the person"
 as claude 'mkdir p && cd p && printf "[env]\nEDITOR = \"ed\"\n" > mise.toml && mise trust -q' >/dev/null
 check "claude in the repo: repo wins" ed "$(as claude 'cd p && mise exec -- printenv EDITOR')"
 
+echo "-- a new agent's home (new)"
+root 'echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest test" >/root/k.pub' >/dev/null
+check "new: makes two homes" 0 "$(root '/src/new --key /root/k.pub amy dot >/dev/null 2>&1; echo $?')"
+check "new: home and key are private" "700 600 amy" "$(root 'stat -c %a /home/amy; stat -c "%a %U" /home/amy/.ssh/local-per-machine-age.txt' | xargs)"
+check "amy: commits under its own name" "amy amy@skogai.se" "$(as amy 'git init -q r && cd r && git commit -qm x --allow-empty && git log -1 --format="%an %ae"')"
+check "amy: 'mise bootstrap' without root" 0 "$(as amy 'mise bootstrap --yes </dev/null >/dev/null 2>&1; echo $?')"
+check "amy: saves and opens a secret" works "$(as amy 'echo -n works | mise exec -- fnox set -g T >/dev/null 2>&1; mise exec -- fnox exec --only T -- sh -c "echo \$T"')"
+check "dot: can't open amy's secret" decrypt_failed "$(root 'cp /home/amy/.config/fnox/config.toml /tmp/f.toml; chmod 644 /tmp/f.toml'; as dot 'mise exec -- fnox -c /tmp/f.toml get T 2>&1 | grep -o decrypt_failed')"
+before=$(root 'cd /home/amy; cat .config/*/config* .ssh/* | sha256sum')
+check "new: a second run changes nothing" "0 $before" "$(root '/src/new --key /root/k.pub amy >/dev/null 2>&1; echo $?; cd /home/amy; cat .config/*/config* .ssh/* | sha256sum' | xargs -d '\n' | sed 's/ *$//')"
+
 echo "-- apart, and kept alike"
 check "claude can't read skogix's home" denied "$(as claude 'cat /home/skogix/.config/git/config >/dev/null 2>&1 || echo denied')"
 check "claude can't change the base" denied "$(as claude '(echo x >> /etc/gitconfig) 2>/dev/null || echo denied')"

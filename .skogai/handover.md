@@ -36,11 +36,13 @@
   again unless they bring it up.
 - `/home/skogix` stays 0755; the sensitive files in it are closed
   (`secrets/fnox.md`, 2026-12-14).
-- Open for skogix: revoke a Letta key (`sk-let-...`): in the public repo
-  `skogai/skogcli`, `src/skogcli/data/default_settings.json`, since `3794bea`
-  (2026-07-10). A Tailscale OAuth secret sits in `skogai/podman`'s
-  `compose.yaml` (private now, but that repo was public for hours 2026-11-28).
-- Next: aldervall, then dot, amy, goose and codex, the same way.
+- Two keys have been public: a Letta key (`skogai/skogcli`,
+  `src/skogcli/data/default_settings.json`, since `3794bea`) and a Tailscale
+  OAuth secret (`skogai/podman`, `compose.yaml`). skogix skipped replacing them
+  2026-12-14: don't ask again.
+- Waiting for skogix: `install` and `new` with sudo for dot, amy, goose and
+  codex (`mise/homes/README.md`). Then add each to `hc` like
+  `claude-workstation`, with `--install`.
   Talk goes through the Plannotator Inbox thread "Real config setup".
 
 ## step 1 of the mise layout rebuild: done (2026-12-04)

@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Give an account its own starting files: mise, git identity, age key, fnox,
+# and a way in from this machine. Only adds what's missing, never overwrites.
+# The account itself (shell, group) is declared in machine/config.<part>.toml
+# and made by `install`, which runs first.
+# Usage: sudo mise/homes/new [--key <public key file>] <user>...
+#   --key: who may log in with ssh, from this machine only
+set -euo pipefail
+# skogix's master key: a secret in any home can still be opened if its own
+# key is lost (secrets/fnox.md).
+master=age10233kmd53xppx6gf5rwjgpg4pjf279uk3u49xamevxskzphk8ayssr4zyj
+domain=skogai.se
+pub=
+if [[ ${1:-} == --key ]]; then
+  [[ -r ${2:-} ]] || { echo "new: can't read the key file '${2:-}'" >&2; exit 2; }
+  pub=$(head -1 "$2"); shift 2
+  [[ $pub =~ ^(ssh|ecdsa|sk)-[a-z0-9@.-]+\ AAAA ]] || { echo "new: that isn't a public key (.pub)" >&2; exit 2; }
+fi
+[[ $# -gt 0 ]] || { echo "new: name the accounts, e.g. amy goose" >&2; exit 2; }
+[[ $EUID == 0 ]] || { echo "new: run with sudo" >&2; exit 2; }
+
+for u in "$@"; do
+  IFS=: read -r _ _ uid _ _ home shell < <(getent passwd "$u") || { echo "new: no account $u" >&2; exit 2; }
+  [[ $uid != 0 && $(stat -c %U "$home") == "$u" ]] || { echo "new: $home isn't $u's own home" >&2; exit 2; }
+  [[ $shell != */nologin && $shell != */false ]] || { echo "new: $u has no login shell; run install first" >&2; exit 2; }
+  echo "== $u ($home)"
+  chmod 700 "$home"
+  # Everything inside the home is done as its owner, never as root.
+  runuser -u "$u" -- env -i HOME="$home" USER="$u" MASTER="$master" DOMAIN="$domain" PUB="$pub" \
+    PATH=/usr/local/share/mise/shims:/usr/bin bash -euo pipefail <<'S'
+cd ~
+umask 077
+put() { # path: stdin goes there unless something already does
+  if [[ -e $1 || -L $1 ]]; then echo "kept   $1"; cat >/dev/null; return; fi
+  mkdir -p "$(dirname "$1")"; cat >"$1"; echo "added  $1"
+}
+key=.ssh/local-per-machine-age.txt
+mkdir -p .ssh
+# -pq=false: age can't mix its newer key type with the classic master key.
+if [[ -e $key ]]; then echo "kept   $key"; else age-keygen -pq=false -o "$key" 2>/dev/null; echo "added  $key"; fi
+me=$(age-keygen -y "$key")
+
+put .config/mise/config.toml <<T
+# $USER's own, on top of the machine's (/etc/mise). Change anything here.
+[env]
+SKOGAI_AGENT = "$USER"
+FNOX_AGE_KEY_FILE = "{{env.HOME}}/$key"
+
+# Versioned in place: \`mise dot save\`, \`mise dot history\`, \`mise dot rollback\`.
+[dotfiles]
+"~/.config/mise/config.toml" = { mode = "track" }
+"~/.config/git/config" = { mode = "track" }
+"~/.config/fnox/config.toml" = { mode = "track" }
+T
+put .config/git/config <<T
+[user]
+	name = $USER
+	email = $USER@$DOMAIN
+T
+put .config/fnox/config.toml <<T
+# $USER's own secrets, encrypted. Given only to the command that asks:
+# fnox exec --only <NAME> -- <cmd>. Never loaded into a shell.
+env = "exec"
+if_missing = "error"
+default_provider = "age"
+
+[providers.age]
+type = "age"
+recipients = [
+  "$me", # $USER on this machine: ~/$key
+  "$MASTER", # skogix's master key
+]
+
+[secrets]
+T
+if [[ -n $PUB ]]; then
+  k=$(awk '{print $2}' <<<"$PUB")
+  if grep -qF "$k" .ssh/authorized_keys 2>/dev/null; then echo "kept   .ssh/authorized_keys"
+  else echo "from=\"127.0.0.1,::1\" $PUB" >>.ssh/authorized_keys; echo "added  .ssh/authorized_keys"; fi
+fi
+S
+done
