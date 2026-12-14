@@ -12,9 +12,11 @@
   Termix key.
 - Laptop: skogix installed the base 2026-12-14 00:03. Next is steps 2-3 in
   `mise/homes/README.md`, "the laptop", through `hc exec --on skogix-laptop`.
-  It was offline then (last seen about 14 h earlier), so nothing is checked.
+  Tailscale last saw it 2026-12-13 09:23, so nothing is checked. The dotfiles
+  origin was rewritten 2026-12-14 (`mise/dotfiles.md`): its old history won't
+  fit, back up `~/.local/state/mise/history` before any pull.
 - Secrets: skogix chose fnox, per command. The plain files in `~/.ssh` are
-  copied and compared (`secrets/fnox.md`); deleting them waits for skogix.
+  copied and compared (`secrets/fnox.md`), and stay for now (skogix, 2026-12-14).
 - Open for skogix: make a new Termix key (the old one is in plain text in
   `omarchy/shell.json`, and since 2026-11-14 in the history of the private
   `skogai2/.dotfiles`).

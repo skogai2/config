@@ -40,7 +40,7 @@ What's really there, ahead of the plan below:
 
 24 values copied from 13 plain files into `~/.config/fnox/config.toml`; every
 value read back the same, and both keys decrypt them. The plain files are
-still there until skogix says they can go.
+kept for now (skogix, 2026-12-14): change a value in both places until they go.
 
 - `SKOGAI_SE_CLIENT_CERT`, `SKOGAI_SE_CLIENT_KEY`, `SKOGAI_GOOGLE_OAUTH_JSON`
   are `as_file`: the command gets a path to a temporary 0600 file.
