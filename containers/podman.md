@@ -140,6 +140,40 @@ hosts for now. Other machines join skognet as termix hosts
   so nothing ran after a reboot and `quadlet-health` failed on missing
   dumps. The repo's install steps (`enable --now`) are the fix.
 
+## remote connections (skogix-laptop, 2026-12-17)
+
+The laptop runs no stack; it drives other hosts' podman over SSH with
+`podman system connection` (stored in
+`~/.config/containers/podman-connections.json`). `podman-remote` 6.2.1
+comes from mise (`podman = "latest"`).
+
+| name | URI | auth |
+|---|---|---|
+| `workstation` (default) | `ssh://skogix@skogix-workstation/run/user/1000/podman/podman.sock` | `~/.ssh/id_ed25519` |
+| `skogix-1080-skogix` | `ssh://skogix@10.10.0.47/run/user/1000/podman/podman.sock` | ssh-agent (RSA key) |
+| `skogix-1080-aldervall` | `ssh://aldervall@10.10.0.47/run/user/1001/podman/podman.sock` | ssh-agent (RSA key) |
+
+Use: `podman-remote ps` (default connection) or
+`podman --connection <name> ps`. Plain `podman` stays local. Test all:
+`for c in $(podman system connection list --format '{{.Name}}'); do podman --connection $c info --format "$c {{.Host.Hostname}} running={{.Store.ContainerStore.Running}}"; done`
+
+Each remote user needs `systemctl --user enable --now podman.socket`.
+The laptop's own socket was found disabled on 2026-12-16 (step 9 above had
+been done on the workstation) and was enabled then; lazydocker needs it.
+
+Gotchas:
+- Podman's Go SSH client (also with `--ssh native`) rejects the whole
+  `~/.ssh/known_hosts` if any line has key type `ssh-mldsa44-ed25519`
+  (`unknown key algorithm`). Those lines were removed; OpenSSH may add
+  them again on a later connect to such a host.
+- `--identity` pointing at a passphrase-protected key fails with
+  `bcrypt_pbkdf: empty password`; podman can't prompt. Leave identity
+  empty and podman uses `$SSH_AUTH_SOCK`.
+- 10.10.0.47 only accepts the agent's RSA key, not `id_ed25519`, so the
+  `skogix-1080-*` connections fail when the agent is empty. Adding
+  `id_ed25519.pub` to both users' `authorized_keys` there would remove
+  that dependency.
+
 ## Later: the quadlet stack
 
 `~/.config/containers/systemd/` is its own git repo (`skogai/podman` on
