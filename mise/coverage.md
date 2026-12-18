@@ -65,6 +65,7 @@ claude-mem).
 | google-chrome-beta | owner | browser profile (triage batch 1) |
 | google-chrome-for-testing | owner | browser profile (triage batch 1) |
 | google-chrome-unstable | owner | browser profile (triage batch 1) |
+| glow | tracked | markdown viewer settings (pager, width, style) chosen by user (2026-12-18) |
 | microsoft-edge-dev | owner | browser profile (triage batch 1) |
 | heroic | owner | Electron profile and cookies, 1.8G (triage batch 1) |
 | Codex | owner | app state, 527M (triage batch 1) |
