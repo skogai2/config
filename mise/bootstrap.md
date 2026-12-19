@@ -16,7 +16,7 @@ the `bootstrap` task run on every apply, so they must be safe to repeat.
 
 | part | declared |
 |---|---|
-| accounts | group `skogai` (system); skogix in it (`groups = ["skogai", "wheel"]`, fish) |
+| accounts | group `skogai` (system); skogix and aldervall in it (`groups = ["skogai", "wheel"]`, fish) |
 | packages | `pacman:` podman, podman-docker, podman-compose, fish, zsh present; docker-compose, docker-buildx, ufw-docker absent; mise-owned tools absent (mise over pacman, 2026-11-20) |
 | services | `mise-history` (built-in `history-watch`, user), in skogix's `config.toml` again since 2026-12-12 |
 | repos | shared: `~/.config/skogai`, `~/.config/nvim`, `~/skogai`, `~/Work`, `~/codex`, two Omarchy themes; workstation: `~/.config/containers/systemd` and 11 bar plugins (2026-12-12). A checkout with uncommitted work shows as `unknown`, and stops `apply` unless `--skip-dirty` |
@@ -171,7 +171,8 @@ them as owners. Only set fields are managed; `groups` adds memberships
 without removing others unless `exclusive_groups = true`. mise counts the
 primary group as membership. Apply needs sudo, status doesn't.
 
-- Declared: group `skogai`, user skogix.
+- Declared: group `skogai`, users skogix and aldervall (2026-12-01;
+  password set by hand with `passwd`, Omarchy first login does the rest).
 - Removed: claude (`/usr/bin/bash` since the 2026-10-14 ssh tests), dot,
   amy, goose (`nologin`); all system users, primary group `skogai`,
   `/home/<name>`, IDs not pinned. They exist on the machine.
