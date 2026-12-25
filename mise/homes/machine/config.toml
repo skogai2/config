@@ -2,7 +2,8 @@
 # agents. Root-owned. No one's name, home path or key belongs here.
 # Below it: ~/.config/mise/config.toml (person), then a repo's mise.toml.
 
-# Exact versions; installed once for everyone with `mise install --system`.
+# Exact versions; installed once for everyone by mise/homes/install.
+# fnox, node, python, worktrunk: change deploy/config.toml along with them.
 # Want another version? Declare it in your own config.
 [tools]
 age = "1.4.0"
