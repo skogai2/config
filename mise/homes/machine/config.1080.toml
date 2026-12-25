@@ -1,0 +1,12 @@
+# Only on machines whose /etc/mise/miserc.toml lists "1080" (skogix-1080).
+# Changing an existing user's primary group re-owns files, so each entry
+# states what the account already has.
+
+[env]
+SKOGAI_MACHINE = "1080"
+
+# Primary group skogix here, unlike the laptop and workstation (skogai).
+[bootstrap.users.skogix]
+group = "skogix"
+groups = ["skogai", "wheel"]
+shell = "/usr/bin/zsh"

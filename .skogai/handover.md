@@ -1,5 +1,10 @@
 # handover (2026-12-14)
 
+## skogix-1080: third machine, set up 2026-12-25
+
+Same layers as the laptop, own part `1080`. Steps, backup and what's open
+(`qmd`, health timer): `mise/homes/README.md`, "skogix-1080".
+
 ## real config setup: base in /etc, people on top (mise/homes/README.md)
 
 - Accepted by skogix, installed on the workstation 2026-12-12 with the

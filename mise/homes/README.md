@@ -7,7 +7,9 @@ type: reference
 
 Status: **layout accepted by skogix 2026-12-12, proven in a container
 (`mise/homes/try`, mise 2026.12.6), installed on the workstation
-2026-12-12 18:42, and on the laptop 2026-12-14 (by skogix; not checked yet).**
+2026-12-12 18:42, and on the laptop (checked over `hc` 2026-12-25).
+skogix-1080
+followed 2026-12-25 (base and dotfiles, below).**
 Decision: `.skogai/knowledge/decisions/layer-base-in-etc-person-in-home.md`.
 
 A home is one user on one host, human or agent (`skogai2/claude-home`,
@@ -26,7 +28,7 @@ versions the ordinary file.
 
 - `machine/`: what becomes `/etc/mise`. `config.toml` is every machine,
   `config.omarchy.toml` the ones running Omarchy (packages),
-  `config.workstation.toml` only that one,
+  `config.workstation.toml`, `config.laptop.toml` and `config.1080.toml` only that one,
   `config.agents.toml` logins for the other agents, when named. `install` picks by writing
   `/etc/mise/miserc.toml`.
 - `machine/files/`: written by `[bootstrap.files]` to `/etc/gitconfig`,
@@ -108,13 +110,40 @@ the 15 shared tools in `/usr/local/share/mise`.
 Undo: delete those, the 4 files in `/etc`, and `/usr/local/share/mise`
 (absent before, checked 2026-12-12). No home is touched.
 
+## skogix-1080
+
+The extra desktop (GTX 1080 Ti, Omarchy), set up 2026-12-25. Its own part
+because `laptop` declares `aldervall`, who has no account here (the plan stops
+with `requires undeclared group`). `skogix` keeps primary group `skogix`.
+What was done, in order:
+
+1. Removed `omarchy-zsh` (requires fzf, starship, zoxide) and `docker`
+   (conflicts with `podman-docker`) with the rest of the packages the plan
+   removes: the install can't get past those two on its own.
+2. `mise/homes/install omarchy 1080`. The plan has nothing left to do.
+3. `config.local.toml` with `sync = "manual"` before the adopt (the shared
+   default publishes), and `config.1080.toml`. No `miserc.local.toml`:
+   `/etc/mise/miserc.toml` names the parts.
+4. Adopted `skogai/.dotfiles` with `--replace-history --take-remote-all --only
+   dotfiles` and `MISE_AGE_KEY_FILE=~/.config/fnox/age.txt`: 68 files.
+5. Repos and plugins, history watcher, tools. mise can't read gh's token from
+   the keyring: without `MISE_GITHUB_TOKEN` it hits GitHub's rate limit.
+
+Backup, with the old nvim config: `~/.local/state/mise/backups/pre-adopt-2026-12-25/`.
+
+Open: `npm:@tobilu/qmd` not installed, mise's trust check stops on its
+dependency `stdout-update@4.1.2` (published by hand, 4.1.1 came from CI).
+`~/.local/bin/mise` and the `skogai-health` timer are missing.
+
 ## the laptop
 
 Checked 2026-12-12 with `--check --on skogix-laptop omarchy laptop`: the same 4
-new files, nothing else changes. Step 1 done by skogix 2026-12-14 00:03. Order there:
+new files, nothing else changes. All done: `/etc/mise` last written 2026-12-25
+10:27, on the shared `main` since the same morning (`mise/layout.md`). Order was:
 
 1. `~/.config/skogai/mise/homes/install omarchy laptop`
-2. remove `~/.config/mise/miserc.local.toml` (its `env` hides the parts)
+2. `~/.config/mise/miserc.local.toml` has to name every part, its `env` hides
+   the machine's: `["laptop", "omarchy"]` there now
 3. `mise dot sync`, `mise dot pull`. Its `config.toml` has one line the
    workstation's lacks (`PLANNOTATOR_SHARE_URL`): keep it.
 
