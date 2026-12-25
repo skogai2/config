@@ -52,6 +52,7 @@ claude-mem).
 | yay | owner | cache (PROJECT.md section 2) |
 | procps | owner | PROJECT.md section 2, never track |
 | mpv | owner | empty (PROJECT.md section 2) |
+| spotifast | exclude | mostly cached theme colours, rewritten at runtime (2026-12-25) |
 | uv | exclude | installer receipt only (untracked 2026-10-27, PROJECT.md section 1) |
 | tailscale | exclude | generated ssh_known_hosts for tailnet hosts (untracked 2026-10-27) |
 | menus | exclude | generated .menu files (untracked 2026-10-27) |

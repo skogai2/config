@@ -93,3 +93,31 @@ machine with podman.
    from a zsh that has it set (the box ran it from bash, as a fresh
    machine would). Either drop `mise_shell_activate` or make it land in
    `$ZDOTDIR`. To decide, together with the double activation in #13.
+
+## podman runs on the workstation (2026-12-25)
+
+All with `--take-remote --keep`, systemd as PID 1. Runs 2 and 3 used a scratch
+copy of the setup repo without the two age-encrypted files, so no real key
+went into the box.
+
+1. `main` from GitHub: stopped before writing anything. `aichat/config.yaml`
+   and `omarchy/shell.json` are age-encrypted and the box has no key. A fresh
+   machine needs its age key in place first.
+2. The published `workstation` branch: 69 conflicts, nothing written. Cause:
+   three `mode = "copy"` entries without a source (`layout.md`, #4).
+3. The live, unpublished workstation config: dotfiles written, pacman packages
+   installed, then exit 1 at `repos`. Private repos are cloned before `tools`
+   installs `gh`, and git's credential helper is `gh`. A fresh machine needs
+   `gh` installed and logged in first (or `pacman:github-cli` plus a login).
+   Also skipped: `aur:oh-my-zsh-git` (no yay or paru), and `mise-history`
+   (no user systemd manager in the `podman exec` session).
+4. Run 3's box, continued with `--skip task,repos`: 84 of 85 tools installed
+   in about 10 minutes (8.5G). Exit 1 on `npm:@tobilu/qmd`: aube refuses its
+   dependency `stdout-update@4.1.2` (trust downgrade from 4.1.1). Review that
+   release before adding it to `trust_policy_excludes`.
+   Without oh-my-zsh, a new zsh starts with errors (`.zshrc` line 21).
+
+Still untested: user services (the box's system D-Bus fails, so
+`user@1000` never starts; a box problem, not a config one), cloning the
+private repos, the encrypted files with a key, `[tasks.bootstrap]`, and the
+`workstation`/`omarchy` environments.

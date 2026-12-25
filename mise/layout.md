@@ -263,3 +263,106 @@ grep -a -c not-a-real-secret` prints `0`.
   re-added: ask skogix whether that edit was deliberate.
 - `bin/health` fails `coverage` and `dot-*` until the rebuild is done:
   expected.
+
+## decisions and findings (2026-12-25)
+
+**#5, decided by skogix: env files only.** `config.toml` plus
+`config.<env>.toml`; no `conf.d/` topic fragments.
+
+**#4, joined on the workstation, laptop left: why the branches won't merge.**
+
+- mise's design is one branch that every machine shares. Differences go in
+  `config.<env>.toml` or `variants`, not in a branch per machine
+  (`dotfiles/sync.md`, `dotfiles/history.md#variants` in the mise docs).
+- `main` (302 commits) and `workstation` (81) in `skogai/.dotfiles` have no
+  common ancestor. mise refuses to combine such histories, by design, so no
+  `sync` or `pull` flag fixes it.
+- `workstation` starts 2026-12-14 16:15 with "initial checkpoint (75
+  files)", nine minutes after the old store was moved aside for a re-adopt:
+  a new local history began instead of continuing `main`'s.
+- `main` has had no commit since 2026-12-14 14:02, before the split, so
+  nothing published there is newer than `workstation`. The laptop may still
+  hold unpublished edits (offline 2026-12-25, not checked).
+- **The published `workstation` branch is also invalid** (testbox,
+  2026-12-25): its last publish, 2026-12-18, has three `mode = "copy"` entries
+  (`zsh/CLAUDE.md`, `zsh/completions`, `zsh/gen-completions`) with no source
+  under `~/.dotfiles`. One bad entry puts all 69 files in conflict, and
+  `--take-remote-all` can't get past it. The live config has dropped them,
+  but that isn't published yet. Publish before anything adopts this branch.
+- Published 2026-12-25 05:49 (`79e2b3e`): the branch is valid again.
+- **Done 2026-12-25 06:10:** joined as `fd328d2` on `main` (no force push);
+  the workstation is connected to `main`, 0 differing, `health` passes. The
+  `workstation` branch is no longer used. Backup:
+  `~/.local/state/mise/backups/workstation-2026-12-25-pre-join.bundle`.
+- **Laptop switched 2026-12-25** over hc, after skogix's answers (below).
+  Reviewed first: Two shared files lean on `/etc` files from the workstation:
+  `zsh/.zshrc` (mise is activated in `/etc/zsh/zshrc`, which the laptop
+  lacks) and `git/config` (`/etc/gitconfig`). Settle those first.
+- The plan was: add one commit on `main` with both tips as parents and the
+  workstation's current files, then connect both machines to `main`. No
+  history is rewritten.
+  - Rehearsed 2026-12-25 with two throwaway homes and a local origin, without
+    the two encrypted files. The workstation switched with
+    `mise dot origin set <url> --branch main --sync manual`, 0 differing. The
+    home on old `main` got one conflict (`zsh/.zshrc`), kept its unpublished
+    edits, and edits then travelled both ways.
+  - Not covered: the two encrypted files.
+- Laptop checked over hc 2026-12-25 (mise 2026.12.7, connected to no origin,
+  22 entries). History up to `513914e` is backed up on the workstation in
+  `~/.local/state/mise/backups/laptop-2026-12-25.bundle`.
+  - It can't publish: its history has encrypted and plaintext versions of
+    `atuin/config.toml` (commit `8c8a921`). So: back up its live files, then
+    re-adopt the joined `main` with `--replace-history`.
+  - `config.laptop.toml` on both shared branches holds `[history.origin]`,
+    which mise rejects as machine-local when `env = ["laptop"]`. Remove it in
+    the join. A clean home with the laptop env then applied everything.
+  - Laptop-only settings to carry into `config.laptop.toml`: `CONTAINER_HOST`
+    and `DOCKER_HOST` (they point at the workstation's podman), plus its few
+    extra tools, packages and aliases.
+  - 30 of the files the workstation tracks differ on the laptop and 3 are
+    missing there, so the re-adopt needs a choice per file.
+
+**#7, researched, proposed: `track` as the rule, `fnox` as the only
+exception.** `variants` already covers per-machine content, and `symlink`,
+`copy` and `template` would overwrite the live file on apply; the invalid `copy` entries above are
+the second time a non-track entry blocked everything (first: 2026-12-11). `mode = "fnox"`
+(fnox >= 1.44) keeps a file that holds secrets out of the dotfiles repo.
+Candidates are the two `encrypt = true` files, `aichat/config.yaml` and
+`omarchy/shell.json`, which today stop a fresh adopt when the age key is
+missing. Catch: edits made in the live file must go back with
+`fnox set --file`, or the next apply overwrites them. `dot-modes` in `health`
+would need to allow `fnox`.
+
+**Shared files prepared for the laptop (2026-12-25, skogix's answers).**
+
+- Bar plugins on both machines: `config.omarchy.toml` (now tracked); laptop
+  needs `env = ["laptop", "omarchy"]` in `miserc.local.toml`. Laptop-only
+  plugins, tools, packages and env are in `config.laptop.toml`.
+- `zsh/.zshrc` starts mise itself when `/etc/zsh/zshrc` hasn't, and
+  `git/config` no longer needs `/etc/gitconfig`.
+- Per machine: `hypr/looknfeel.lua`, `zed/settings.json`,
+  `opencode/opencode.json`. Untracked: `spotifast`. Everything else: the
+  workstation's version, `herdr-app` included.
+- fnox: the workstation's `config.toml` already held every laptop secret with
+  the same values, encrypted to both machines. The Context7 key moved in from
+  `fnox.toml`, which is now in `~/.local/state/mise/cleanup-2026-12-25/`.
+- Rehearsed with the laptop's real files and history-free adopt: 64 files
+  written, no conflicts, the per-machine files kept.
+
+**What the laptop switch taught (2026-12-25).**
+
+- Backups on the laptop: `~/.local/state/mise/backups/pre-join-2026-12-25/`
+  (`files.tgz`, `history.tgz`).
+- `--take-remote-all` refuses to replace a file it can't save first ("history
+  does not save it"). Back up, write the shared version in place, run again.
+  Skip encrypted and other-machine files when you do: writing
+  `omarchy/shell.json` from the repo put age ciphertext in the live file and
+  the laptop's bar fell back to defaults until it was restored.
+- An entry in `config.<env>.toml` still reaches every machine through the
+  shared manifest (this answers "not verified yet" above). Only
+  `variants = [{ profile = "<env>" }]` keeps it to one environment, and
+  `mise dot track --profile` also adds a `default` variant: remove that.
+- `omarchy/shell.json` is `track-local` now: it holds a Termix key, `encrypt`
+  can't be combined with variants, and each machine has its own bar.
+- A pull deletes files that left the shared repo. Dry-run first.
+- A tracked symlink is shared as a link (`glow.yml` was one; now a file).
