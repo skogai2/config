@@ -180,3 +180,5 @@ claude-mem).
 | kilo | exclude | only an Agent Hub connection, written by its installer (2026-12-14) |
 | op | owner | empty; the 1Password CLI's folder (2026-12-14) |
 | skills-manager | owner | the app's own small settings and lock file (2026-12-14) |
+| aw | exclude | written by the tool: update check, workspace list and lock file (2026-12-25) |
+| zitadel | exclude | the Zitadel CLI's own notices, telemetry and update check, no choices or logins (2026-12-25) |
