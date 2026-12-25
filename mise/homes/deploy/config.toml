@@ -1,0 +1,40 @@
+# What `install` adds on top of machine/: where that directory's files go.
+# Stays in this checkout and never lands in /etc, so a plain `mise bootstrap`
+# in a home can't rewrite the machine's own config.
+# A new file in machine/ needs a line here, a new part its own config.<part>.toml.
+# /etc/mise/conf.d/ is Omarchy's: not ours to place or remove.
+
+[bootstrap.directories]
+"/etc/mise" = { owner = "root", group = "root", mode = "0755" }
+"/etc/mise/files" = { owner = "root", group = "root", mode = "0755" }
+"/etc/mise/files/zsh" = { owner = "root", group = "root", mode = "0755" }
+
+[bootstrap.files]
+"/etc/mise/config.toml" = { source = "../machine/config.toml", owner = "root", group = "root", mode = "0644" }
+"/etc/mise/files/gitconfig" = { source = "../machine/files/gitconfig", owner = "root", group = "root", mode = "0644" }
+"/etc/mise/files/profile.sh" = { source = "../machine/files/profile.sh", owner = "root", group = "root", mode = "0644" }
+"/etc/mise/files/zsh/zshenv" = { source = "../machine/files/zsh/zshenv", owner = "root", group = "root", mode = "0644" }
+"/etc/mise/files/zsh/zshrc" = { source = "../machine/files/zsh/zshrc", owner = "root", group = "root", mode = "0644" }
+
+# Which parts this machine has: the ones named to `install`, in that order.
+[bootstrap.files."/etc/mise/miserc.toml"]
+content = '''
+env = [{% for part in env.MISE_ENV | split(pat=",") %}"{{ part }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+'''
+template = true
+owner = "root"
+group = "root"
+mode = "0644"
+
+# `mise install --system` asks for sudo itself, but only for plain binary
+# downloads. mise installs these four as root instead, in a clean environment.
+# Same versions as [tools] in machine/config.toml; if they differ, `install` fails.
+[bootstrap.tools.root]
+mise = "/usr/bin/mise"
+env = { MISE_DATA_DIR = "/usr/local/share/mise" }
+
+[bootstrap.tools.root.tools]
+"fnox[workflow=release.yml]" = "1.52.0"
+node = "26.15.0"
+python = "3.15.3"
+"worktrunk[workflow=release.yaml]" = "0.84.0"

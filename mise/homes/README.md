@@ -33,13 +33,33 @@ versions the ordinary file.
   `/etc/zsh/zshenv`, `/etc/zsh/zshrc`, `/etc/profile.d/skogai.sh`.
 - `people/`: example homes for the test only. Real ones live in their
   owner's repo (`skogai/.dotfiles`, `skogai2/claude-home`).
-- `install`: `sudo mise/homes/install omarchy workstation`; `--check` shows the plan only,
+- `deploy/`: where the files in `machine/` go, as `[bootstrap.files]`, so mise
+  places them. Only `install` loads it; it never lands in `/etc`. A new file in
+  `machine/` needs a line there (`tests/homes-install.test.sh` checks).
+- `install`: `mise/homes/install omarchy workstation`, without sudo: mise asks for it
+  where a step needs it (below). `--check` shows the plan only,
   `--check --on skogix-laptop omarchy laptop` the plan for another machine, through `hc`.
 - `new`: `sudo mise/homes/new --key <file.pub> <user>...` gives an account its
   starting files: mise, git name, age key, fnox, ssh from this machine only.
   Adds what's missing, never overwrites; runs as the user inside the home.
   Declare the account with a login shell and run `install` first.
 - `try`: the test, through `install`. Needs only podman.
+
+## what runs as root (2026-12-25)
+
+`install` runs mise as you, with this checkout's config only and none of your
+own mise settings, shims or history. mise calls sudo itself for:
+
+- accounts, pacman packages and the files in `/etc`
+- putting each downloaded tool and its shim in `/usr/local/share/mise`
+- node, python, fnox and worktrunk: `mise install --system` can't elevate for
+  those (core and packslip tools), so `[bootstrap.tools.root]` in
+  `deploy/config.toml` has mise install them as root, in a clean environment.
+  Their versions are in both files; the test above compares them.
+
+It uses `/usr/bin/mise`, not `~/.local/bin/mise`: the shared shims point at the
+mise that made them. Tried with 2026.12.6 and 2026.12.16. `new` still wants sudo: it makes
+other people's homes and doesn't run mise.
 
 ## how each program combines the layers
 
@@ -58,8 +78,7 @@ versions the ordinary file.
   entry for the same path then stops bootstrap: `refusing to overwrite
   existing files` (tried 2026-12-12, first version).
 - `track` in a home is fine with everything above.
-- Tools are installed once by the admin: `mise install --system`, then
-  `mise reshim --system`. A plain `mise bootstrap` in a home finds them.
+- Tools are installed once for everyone, by `install`. A plain `mise bootstrap` in a home finds them.
 - If the machine is behind (a new package in `/etc/mise`), a user's plain
   `mise bootstrap` fails asking for sudo. Apply the machine first.
 - `user.useConfigOnly` is on: with no name of its own a home can't commit,
@@ -94,13 +113,13 @@ Undo: delete those, the 4 files in `/etc`, and `/usr/local/share/mise`
 Checked 2026-12-12 with `--check --on skogix-laptop omarchy laptop`: the same 4
 new files, nothing else changes. Step 1 done by skogix 2026-12-14 00:03. Order there:
 
-1. `sudo ~/.config/skogai/mise/homes/install omarchy laptop`
+1. `~/.config/skogai/mise/homes/install omarchy laptop`
 2. remove `~/.config/mise/miserc.local.toml` (its `env` hides the parts)
 3. `mise dot sync`, `mise dot pull`. Its `config.toml` has one line the
    workstation's lacks (`PLANNOTATOR_SHARE_URL`): keep it.
 
 dot, amy, goose and codex stay without a login (skogix skipped it, 2026-12-14).
-When wanted: `sudo mise/homes/install omarchy workstation agents`, then `new`.
+When wanted: `mise/homes/install omarchy workstation agents`, then `new`.
 Their shells are in `config.agents.toml`, so a plain install leaves them alone.
 aldervall's home needs nothing: the base works there, the rest is their own.
 

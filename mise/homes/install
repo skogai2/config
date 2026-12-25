@@ -1,44 +1,46 @@
 #!/usr/bin/env bash
-# Install or update the machine + base layer from this checkout: copies
-# machine/ to /etc/mise, then applies it. Homes are not touched.
-# Usage: sudo mise/homes/install <part>...     e.g. omarchy workstation
+# Install or update the machine + base layer from this checkout: machine/ goes
+# to /etc/mise (deploy/ says where) and is applied. Homes are not touched.
+# Run it as yourself: mise asks for sudo where a step needs it.
+# Usage: mise/homes/install <part>...          e.g. omarchy workstation
 #        mise/homes/install --check <part>...  show the plan, change nothing
 #        mise/homes/install --check --on <machine> <part>...  the same on
 #          another machine (`hc machine ls`), with this checkout's files
 # A part is a config.<part>.toml in machine/; a later one wins.
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd)/machine
+here=$(cd "$(dirname "$0")" && pwd)
+# The shared shims point at the mise that makes them, so not one in a home.
+mise=/usr/bin/mise
 check=0
 if [[ ${1:-} == --check ]]; then check=1; shift; fi
 if [[ ${1:-} == --on ]]; then
   [[ $check == 1 && $# -ge 3 ]] || { echo "install: --on goes with --check: install --check --on <machine> <part>..." >&2; exit 2; }
   on=$2; shift 2
-  tar -C "$(dirname "$here")" -cf - install machine |
-    hc exec -i --on "$on" bash -c 'd=$(mktemp -d) && tar -xf - -C "$d" && PATH=/usr/bin:$PATH "$d/install" --check "$@"; r=$?; rm -rf "$d"; exit $r' check "$@"
+  tar -C "$here" -cf - install machine deploy |
+    hc exec -i --on "$on" bash -c 'd=$(mktemp -d) && tar -xf - -C "$d" && "$d/install" --check "$@"; r=$?; rm -rf "$d"; exit $r' check "$@"
   exit
 fi
 [[ $# -gt 0 ]] || { echo "install: name the parts this machine has, e.g. omarchy workstation" >&2; exit 2; }
 for part in "$@"; do
-  [[ -f $here/config.$part.toml ]] || { echo "install: no $here/config.$part.toml" >&2; exit 2; }
+  [[ -f $here/machine/config.$part.toml ]] || { echo "install: no $here/machine/config.$part.toml" >&2; exit 2; }
+  [[ -f $here/deploy/config.$part.toml ]] || { echo "install: no $here/deploy/config.$part.toml" >&2; exit 2; }
 done
-envs=$(IFS=,; echo "$*")
+[[ $check == 1 || $EUID != 0 ]] || { echo "install: run as yourself, without sudo; mise asks for it" >&2; exit 2; }
+[[ -x $mise ]] || { echo "install: no $mise (pacman -S mise-bin)" >&2; exit 2; }
 
-if [[ $check == 1 ]]; then
-  empty=$(mktemp -d); trap 'rmdir "$empty"' EXIT
-  cd /
-  MISE_SYSTEM_CONFIG_DIR=$here MISE_CONFIG_DIR=$empty MISE_TRUSTED_CONFIG_PATHS=$here MISE_ENV=$envs mise bootstrap plan
-  exit
-fi
-
-[[ $EUID == 0 ]] || { echo "install: run with sudo" >&2; exit 2; }
-export HOME=/root
+# Only this checkout's config, and none of your own mise: not its settings,
+# shims or dotfile history.
+own=$(mktemp -d); trap 'rm -rf "$own"' EXIT
+mkdir "$own/none"
+export MISE_DATA_DIR=$own/data MISE_STATE_DIR=$own/state MISE_CACHE_DIR=$own/cache
+export MISE_SYSTEM_CONFIG_DIR=$here/machine MISE_CONFIG_DIR=$here/deploy MISE_TRUSTED_CONFIG_PATHS=$here
+MISE_ENV=$(IFS=,; echo "$*"); export MISE_ENV
 cd /
-# Only our own files: conf.d/ is Omarchy's.
-install -d -m 755 /etc/mise /etc/mise/files
-install -m 644 "$here/config.toml" /etc/mise/
-for part in "$@"; do install -m 644 "$here/config.$part.toml" /etc/mise/; done
-printf 'env = ["%s"]\n' "${envs//,/\", \"}" > /etc/mise/miserc.toml
-cp -R --no-preserve=mode,ownership "$here/files/." /etc/mise/files/
-mise bootstrap --yes --skip tools
-mise install --system
-mise reshim --system
+
+if [[ $check == 1 ]]; then "$mise" bootstrap plan; exit; fi
+
+"$mise" bootstrap --yes --skip tools
+# deploy/ alone, or [tools] would go into your own home first.
+MISE_SYSTEM_CONFIG_DIR=$own/none "$mise" bootstrap --yes --only tools
+"$mise" install --system
+"$mise" reshim --system

@@ -1,0 +1,2 @@
+[bootstrap.files]
+"/etc/mise/config.agents.toml" = { source = "../machine/config.agents.toml", owner = "root", group = "root", mode = "0644" }

@@ -1,0 +1,2 @@
+[bootstrap.files]
+"/etc/mise/config.laptop.toml" = { source = "../machine/config.laptop.toml", owner = "root", group = "root", mode = "0644" }

@@ -75,7 +75,7 @@ aliases (`../shell/atuin.md`); who owns what is walkthrough item 3.
 
 Decided (skogix, 2026-12-14): skogix runs mise's own build in
 `~/.local/bin/mise`, updated with `mise self-update`. Pacman's `mise-bin`
-stays installed for root (`homes/install`) and the accounts that have no
+stays installed for `homes/install` and the accounts that have no
 mise of their own, so it is still declared in
 `homes/machine/config.omarchy.toml`. `mise-binary` in `health` checks that
 the own one comes first on PATH and that every shim, command wrapper and
