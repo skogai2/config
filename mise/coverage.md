@@ -155,7 +155,6 @@ claude-mem).
 | rtk | exclude | defaults (2026-12-12) |
 | rust-analyzer | exclude | one line `mbx` writes (2026-12-12) |
 | sandboxes | exclude | first-login state (2026-12-12) |
-| skillshare | exclude | synced skills; has its own sync (2026-12-12) |
 | starship.toml | exclude | stock (2026-12-12) |
 | superpowers | exclude | empty (2026-12-12) |
 | t3 | owner | app database (2026-12-12) |

@@ -157,9 +157,8 @@ lazyvim has to be installed and shown first.
 
 ## agent skills
 
-Since 2026-11-29 the `hc` and `herdr-app` skills live in skillshare
-(`~/.config/skillshare/skills/{hc,herdr-app}`, pushed to skogai/skillshare).
-Each says only when to use the tool and routes to `hc --skill` /
+The `hc` and `herdr-app` skills lived in skillshare from 2026-11-29 until it was
+removed on 2026-12-27; `herdr-core` in `~/.agents/skills` covers them now. Each said only when to use the tool and routes to `hc --skill` /
 `herdr-app --skill`, the manual for the installed version, so they don't go
 stale. The herdr TUI's `herdr --skill` isn't installed: it only works inside
 a herdr TUI pane (`HERDR_ENV=1`).
